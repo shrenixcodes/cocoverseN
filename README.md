@@ -15,12 +15,14 @@ block.
 | [`docs/02-design-concept.md`](docs/02-design-concept.md) | Concept, zoning, building configuration, materials, landscape, climate, circulation |
 | [`docs/03-area-statement.md`](docs/03-area-statement.md) | Required vs proposed areas (generated) |
 | [`docs/04-sketchup-model.md`](docs/04-sketchup-model.md) | How to open or rebuild the model, tags, components, scenes |
-| [`model/cocoversen_hotel.skp`](model/cocoversen_hotel.skp) | Editable SketchUp model with 15 tags, 81 component definitions and 16 scenes |
+| [`docs/05-drawing-set.md`](docs/05-drawing-set.md) | The architectural drawing set: sheet list, layers, QC, rebuild steps |
+| [`cad/`](cad) | 32-sheet A1 drawing set as DWG, DXF and PDF, plus the monochrome plot style |
+| [`model/cocoversen_hotel.skp`](model/cocoversen_hotel.skp) | Editable SketchUp model with 15 tags, 85 component definitions and 16 scenes |
 | [`sketchup/`](sketchup) | SketchUp Ruby builder that creates the whole model, plus an offline test harness |
 | [`drawings/`](drawings) | Master plan, floor plans, roof plan, zoning and circulation diagrams, sections, elevation (SVG) |
 | [`renders/`](renders) | Preview images of every scene, generated from the model geometry |
 | [`design/`](design) | Client programme (`programme.json`) and the generated layout data (`layout.json`) |
-| [`tools/`](tools) | Python tools: master plan, area statement, drawings, `.skp` writer, previews |
+| [`tools/`](tools) | Python tools: master plan, area statement, drawings, `.skp` writer, previews, CAD drawing set |
 
 ## Design in brief
 
@@ -46,7 +48,8 @@ design works to the corrected 8,000 m² enclosed total; see the
 ## Rebuilding everything
 
 Requirements: Python 3.11+ with `numpy` and `Pillow`, Ruby 3.4, and SketchUp
-(for `SketchUpAPI.dll`). `skp_writer.py` is Windows-only.
+(for `SketchUpAPI.dll`). `skp_writer.py` is Windows-only. The CAD set also needs
+the packages in `tools/requirements-cad.txt` and the free ODA File Converter.
 
 ```bash
 python tools/masterplan.py          # design/layout.json
@@ -55,6 +58,7 @@ python tools/drawings.py            # drawings/*.svg
 ruby   sketchup/test/run_offline.rb # run the SketchUp builder offline and check it
 python tools/skp_writer.py          # model/cocoversen_hotel.skp
 python tools/preview.py             # renders/*.png
+python tools/drawing_set.py --oda <ODAFileConverter.exe>   # cad/*.dwg, *.dxf, *.pdf
 ```
 
 You can also build inside SketchUp from the Ruby Console. See
