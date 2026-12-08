@@ -183,6 +183,10 @@ module Cocoversen
           rg = g.entities.add_group
           rg.name = 'Hip roof'
           hip_roof(rg.entities, r['rect'], r['z'], r['pitch'], mat, @m['teak'])
+        elsif r['type'] == 'tiered'
+          rg = g.entities.add_group
+          rg.name = 'Two-tier roof'
+          tiered_roof(rg.entities, r, mat, @m['teak'], @m['glass'], @m['teak'])
         else
           rect_box(g.entities, r['rect'], r['z'], r['z'] + r['t'], @m['plaster'], mat)
         end

@@ -5,7 +5,7 @@ the *cocoverseN hill heritage resort*. It is planned as a "village of courts"
 of single-storey and G+1 pavilions, garden courts and water, not as a hotel
 block.
 
-![Bird's-eye view](renders/10-overall-exterior-perspective.png)
+![Bird's-eye view](renders/16-aerial-from-the-south-west.png)
 
 ## What is here
 
@@ -15,7 +15,7 @@ block.
 | [`docs/02-design-concept.md`](docs/02-design-concept.md) | Concept, zoning, building configuration, materials, landscape, climate, circulation |
 | [`docs/03-area-statement.md`](docs/03-area-statement.md) | Required vs proposed areas (generated) |
 | [`docs/04-sketchup-model.md`](docs/04-sketchup-model.md) | How to open or rebuild the model, tags, components, scenes |
-| [`model/cocoversen_hotel.skp`](model/cocoversen_hotel.skp) | Editable SketchUp model with 15 tags, 77 component definitions and 11 scenes |
+| [`model/cocoversen_hotel.skp`](model/cocoversen_hotel.skp) | Editable SketchUp model with 15 tags, 78 component definitions and 16 scenes |
 | [`sketchup/`](sketchup) | SketchUp Ruby builder that creates the whole model, plus an offline test harness |
 | [`drawings/`](drawings) | Master plan, floor plans, roof plan, zoning and circulation diagrams, sections, elevation (SVG) |
 | [`renders/`](renders) | Preview images of every scene, generated from the model geometry |
@@ -35,8 +35,9 @@ block.
 - **Service**: back-of-house is screened to the west with its own gate and
   yard. A covered service corridor links it to the event hall and the dining
   kitchen, and a perimeter buggy track serves housekeeping.
-- **Architectural language**: sandstone plinths and columns, lime plaster, deep
-  terracotta hip roofs, jaali screens, chhatris and water channels.
+- **Architectural language**: sandstone plinths and columns, lime plaster,
+  terracotta roofs with deep timber eaves, two-tier clerestory roofs on the
+  public pavilions, jaali screens, chhatris, gazebos and water.
 
 The client programme's printed subtotals leave out 1,340 m² of line items. This
 design works to the corrected 8,000 m² enclosed total; see the

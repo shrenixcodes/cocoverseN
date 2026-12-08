@@ -146,11 +146,30 @@ def site_base(sh, detail=True):
     for path in L["service_paths"]:
         for r in rects_from_polyline(path["points"], path["w"]):
             sh.rect(r, fill=COL["service"])
+    for t in L["terraces"]:
+        sh.rect(t["rect"], fill=COL["deck"], stroke=INK, sw=0.8)
+    for d in L["decks"]:
+        sh.rect(d["rect"], fill=COL["deck"], stroke=INK, sw=0.5)
+    for st in L["steps"]:
+        x0, y0, x1, y1 = st["rect"]
+        sh.rect(st["rect"], fill=COL["paving"], stroke=INK, sw=0.4)
+        for i in range(1, 8):
+            if st["dir"] in ("N", "S"):
+                y = y0 + (y1 - y0) * i / 8
+                sh.line((x0, y), (x1, y), INK, 0.3)
+            else:
+                x = x0 + (x1 - x0) * i / 8
+                sh.line((x, y0), (x, y1), INK, 0.3)
     for w in L["water"]:
         sh.rect(w["rect"], fill=COL["pool"] if w["kind"] in ("pool", "infinity_trough") else COL["water"],
                 stroke="#5a8fa3", sw=0.5)
     for f in L["fountains"]:
         sh.circle((f["x"], f["y"]), f["r"], COL["water"], stroke="#5a8fa3")
+    for g in L["gazebos"]:
+        x0, y0, x1, y1 = g["rect"]
+        gr = (x0 - 0.8, y0 - 0.8, x1 + 0.8, y1 + 0.8)
+        sh.rect(gr, fill=COL["roof"], stroke=INK, sw=0.6)
+        hip_lines(sh, gr, "#7a3a22", 0.5)
     for r in L["reserves"]:
         sh.rect(r["rect"], stroke=INK, sw=0.8, extra='stroke-dasharray="6 4"')
         x0, y0, x1, y1 = r["rect"]
@@ -162,7 +181,7 @@ def site_base(sh, detail=True):
         sh.polyline(w["points"], stroke=INK, sw=max(0.8, w["t"] * sh.s))
     if detail:
         for t in L["trees"]:
-            r = {"palm": 2.2, "orchard": 1.8, "amaltas": 2.4, "khejri": 3.0}.get(t["type"], 3.4)
+            r = {"palm": 2.2, "orchard": 1.8, "amaltas": 2.4, "khejri": 3.0, "shrub": 0.7}.get(t["type"], 3.4)
             sh.circle((t["x"], t["y"]), r, "#7d9a5c", stroke="#56703c", sw=0.5, extra='fill-opacity="0.55"')
 
 
@@ -186,6 +205,15 @@ def roofs(sh, labels=True):
             if r["type"] == "hip":
                 sh.rect(r["rect"], fill=COL["roof"], stroke=INK, sw=0.8)
                 hip_lines(sh, r["rect"], "#7a3a22", 0.6)
+            elif r["type"] == "tiered":
+                x0, y0, x1, y1 = r["rect"]
+                d = r["inset"]
+                sh.rect(r["rect"], fill=COL["roof"], stroke=INK, sw=0.8)
+                for a, bb in (((x0, y0), (x0 + d, y0 + d)), ((x1, y0), (x1 - d, y0 + d)),
+                              ((x1, y1), (x1 - d, y1 - d)), ((x0, y1), (x0 + d, y1 - d))):
+                    sh.line(a, bb, "#7a3a22", 0.6)
+                sh.rect(upper_rect(r), fill="#b85c3a", stroke=INK, sw=0.8)
+                hip_lines(sh, upper_rect(r), "#7a3a22", 0.6)
             else:
                 sh.rect(r["rect"], fill=COL["flat"], stroke=INK, sw=0.6)
         if labels:
@@ -194,7 +222,7 @@ def roofs(sh, labels=True):
             if b["id"] in ("porte",):
                 continue
             sh.text(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2), b["name"].upper(), 8, weight="bold",
-                    fill="#ffffff" if b["roofs"] and b["roofs"][0]["type"] == "hip" else INK)
+                    fill="#ffffff" if b["roofs"] and b["roofs"][0]["type"] in ("hip", "tiered") else INK)
 
 
 def master_plan():
@@ -329,17 +357,16 @@ def plan(name, title, window, level, scale, buildings=None, subtitle=""):
 
 def roof_plan():
     sh = Sheet("Roof plan", (-5, -5, 265, 205), 4.2,
-               subtitle="25° hipped clay-tile roofs (20° on the event hall and rooftop pavilion); flat roofs over BOH and cores")
+               subtitle="Two-tier clay-tile roofs with clerestories on the lobby and event hall; 25–32° hips elsewhere; flat roofs over BOH and cores")
     site_base(sh)
     roofs(sh, labels=False)
     for b in LAYOUT["buildings"]:
         for p in b["parapets"]:
             sh.rect(p["rect"], stroke=INK, sw=1.4)
         for r in b["roofs"]:
-            if r["type"] == "hip":
+            if r["type"] in ("hip", "tiered"):
                 x0, y0, x1, y1 = r["rect"]
-                short = min(x1 - x0, y1 - y0)
-                ridge = r["z"] + short / 2 * math.tan(math.radians(r["pitch"]))
+                ridge = ridge_height(r)
                 sh.text(((x0 + x1) / 2, (y0 + y1) / 2 - 1.5), f"ridge +{ridge:.1f}", 7, fill="#ffffff")
     for c in LAYOUT["landscape"]["chhatris"]:
         sh.circle((c["x"], c["y"]), c["size"] * 0.4, "#d9b57e", stroke=INK)
@@ -408,13 +435,33 @@ def circulation():
 # ---------------------------------------------------------------------------------
 # Sections and elevation
 
+def upper_rect(r):
+    x0, y0, x1, y1 = r["rect"]
+    d, u = r["inset"], r["upper_overhang"]
+    return (x0 + d - u, y0 + d - u, x1 - d + u, y1 - d + u)
+
+
 def roof_height(r, x, y):
-    """Height of a hip roof surface at plan point (x, y)."""
+    """Height of a hip or two-tier roof surface at plan point (x, y)."""
     x0, y0, x1, y1 = r["rect"]
     if not (x0 <= x <= x1 and y0 <= y <= y1):
         return None
+    m = min(x - x0, x1 - x, y - y0, y1 - y)
     t = math.tan(math.radians(r["pitch"]))
-    return r["z"] + min(x - x0, x1 - x, y - y0, y1 - y) * t
+    if r["type"] != "tiered":
+        return r["z"] + m * t
+    h = r["z"] + min(m, r["inset"]) * t
+    ux0, uy0, ux1, uy1 = upper_rect(r)
+    if ux0 <= x <= ux1 and uy0 <= y <= uy1:
+        zc = r["z"] + r["inset"] * t + r["clerestory"]
+        m2 = min(x - ux0, ux1 - x, y - uy0, uy1 - y)
+        h = max(h, zc + m2 * math.tan(math.radians(r["upper_pitch"])))
+    return h
+
+
+def ridge_height(r):
+    x0, y0, x1, y1 = r["rect"] if r["type"] != "tiered" else upper_rect(r)
+    return roof_height(r, (x0 + x1) / 2, (y0 + y1) / 2)
 
 
 def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
@@ -441,7 +488,21 @@ def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
     for w in LAYOUT["landscape"]["water"]:
         if hits(w["rect"]):
             s0, s1 = span_of(w["rect"])
-            sh.rect((s0, -w["depth"], s1, 0.1), fill=COL["water"], stroke=INK, sw=0.6)
+            z = w.get("z", 0.0)
+            sh.rect((s0, z - w["depth"], s1, z + 0.1), fill=COL["water"], stroke=INK, sw=0.6)
+    for t in LAYOUT["landscape"]["terraces"]:
+        if hits(t["rect"]):
+            s0, s1 = span_of(t["rect"])
+            sh.rect((s0, 0, s1, t["h"]), fill="#c8a27a", stroke=INK, sw=0.8)
+    for st in LAYOUT["landscape"]["steps"]:
+        if hits(st["rect"]):
+            s0, s1 = span_of(st["rect"])
+            n = 8
+            pts = [(s0, 0)]
+            for i in range(n):
+                u0 = s0 + (s1 - s0) * i / n if st["dir"] in ("N", "E") else s1 - (s1 - s0) * i / n
+                pts += [(u0, st["z1"] * (i + 1) / n)]
+            sh.polyline(pts, INK, 0.8)
     for t in LAYOUT["landscape"]["trees"]:
         x, y = t["x"], t["y"]
         dist = abs((x if axis == "y" else y) - c)
@@ -481,8 +542,8 @@ def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
             if not hits(r["rect"]):
                 continue
             s0, s1 = span_of(r["rect"])
-            if r["type"] == "hip":
-                us = [s0 + (s1 - s0) * i / 40 for i in range(41)]
+            if r["type"] in ("hip", "tiered"):
+                us = [s0 + (s1 - s0) * i / 80 for i in range(81)]
                 pts = []
                 for u in us:
                     x, y = to_plan(u)
@@ -554,15 +615,9 @@ def elevation():
             sh.rect((bm["rect"][0], bm["z"], bm["rect"][2], bm["z"] + bm["h"]), fill="#b9a27c", stroke=INK, sw=0.4)
         for r in b["roofs"]:
             x0, y0, x1, y1 = r["rect"]
-            if r["type"] == "hip":
-                w, d = x1 - x0, y1 - y0
-                t = math.tan(math.radians(r["pitch"]))
-                if w >= d:
-                    rise = d / 2 * t
-                    pts = [(x0, r["z"]), (x0 + d / 2, r["z"] + rise), (x1 - d / 2, r["z"] + rise), (x1, r["z"])]
-                else:
-                    rise = w / 2 * t
-                    pts = [(x0, r["z"]), ((x0 + x1) / 2, r["z"] + rise), (x1, r["z"])]
+            if r["type"] in ("hip", "tiered"):
+                ym = (y0 + y1) / 2
+                pts = [(x, roof_height(r, x, ym)) for x in [x0 + (x1 - x0) * i / 80 for i in range(81)]]
                 sh.polygon([(x0, r["z"] - 0.25)] + pts + [(x1, r["z"] - 0.25)], roof, stroke=INK, sw=0.6)
             else:
                 sh.rect((x0, r["z"], x1, r["z"] + r.get("t", 0.3)), fill="#9c9283", stroke=INK, sw=0.4)
