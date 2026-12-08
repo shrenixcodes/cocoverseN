@@ -41,6 +41,10 @@ CATALOGUE = {
     "stage": (6.0, 3.0, 0.6),
     "wc_cubicle": (1.0, 1.6, 2.1),
     "basin_counter": (3.0, 0.6, 0.85),
+    "basin_pair": (1.5, 0.55, 0.85),
+    "urinal": (0.45, 0.4, 0.6),
+    "wc_accessible": (2.0, 2.2, 2.1),
+    "kitchen_sink": (1.8, 0.7, 0.9),
     # Back-of-house
     "kitchen_counter": (3.0, 0.75, 0.9),
     "kitchen_range": (1.8, 0.9, 0.9),
@@ -170,13 +174,45 @@ def fit_room(room):
     elif fit == "toilets":
         items += along(rect, front, "wc_cubicle", 1.1, 0.8)
         place(items, rect, front, width / 2, depth - 0.4, "basin_counter", rot=180)
+    elif fit in ("wc_ladies", "wc_gents") and depth >= 2.2 * width:
+        # Long, narrow WC: cubicles (and urinals) along one side wall, basins by the door.
+        n = int((depth - 2.2) // 1.1)
+        n_wc = n if fit == "wc_ladies" else max(1, (n + 1) // 2)
+        for k in range(n_wc):
+            place(items, rect, front, width - 0.8, depth - 0.55 - 1.1 * k, "wc_cubicle", rot=90)
+        if fit == "wc_gents":
+            v = depth - 1.1 * n_wc - 0.5
+            while v > 2.4:
+                place(items, rect, front, width - 0.2, v, "urinal", rot=90)
+                v -= 0.8
+        place(items, rect, front, 0.3, 0.3 + 0.75, "basin_pair", rot=-90)
+    elif fit in ("wc_ladies", "wc_gents"):
+        # Cubicles against the far wall, urinals beside them in the Gents, basins near the door.
+        u = width
+        if width >= 4.4:
+            place(items, rect, front, u - 1.0, depth - 1.1, "wc_accessible", rot=180)
+            u -= 2.0
+        n = int((u - 0.2) // 1.1)
+        n_wc = n if fit == "wc_ladies" else max(1, (n + 1) // 2)
+        for k in range(n_wc):
+            place(items, rect, front, u - 0.55 - 1.1 * k, depth - 0.8, "wc_cubicle", rot=180)
+        if fit == "wc_gents":
+            free = u - 1.1 * n_wc - 0.3
+            for k in range(int(free // 0.8)):
+                place(items, rect, front, 0.5 + 0.8 * k, depth - 0.2, "urinal", rot=180)
+        if depth - 1.6 - 1.2 >= 1.5:
+            place(items, rect, front, 0.3, 0.3 + 0.75, "basin_pair", rot=-90)
+        else:
+            place(items, rect, front, width / 2, 0.3, "basin_pair")
     elif fit == "kitchen":
+        narrow = width < 6.0
+        place(items, rect, front, width - (0.95 if narrow else 1.3), depth - 0.35, "kitchen_sink", rot=180)
         items += along(rect, front, "kitchen_counter", 3.2, 0.4)
         n_islands = max(1, int((width - 2) // 5))
         for i in range(n_islands):
             u = (width / n_islands) * (i + 0.5)
             place(items, rect, front, u, depth / 2, "kitchen_island")
-        place(items, rect, front, width / 2, depth - 0.5, "kitchen_range", rot=180)
+        place(items, rect, front, 0.95 if narrow else width / 2, depth - 0.5, "kitchen_range", rot=180)
     elif fit == "buffet":
         place(items, rect, front, width / 2, depth / 2, "buffet_counter")
     elif fit == "bar":

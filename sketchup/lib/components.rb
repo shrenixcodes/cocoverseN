@@ -97,6 +97,18 @@ module Cocoversen
       when 'vanity', 'basin_counter'
         box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, h, m['stone_counter'])
         box(e, -0.25, -0.1, h, 0.25, 0.15, h + 0.12, m['porcelain'])
+      when 'basin_pair'
+        box(e, -w / 2, -d / 2, h - 0.12, w / 2, d / 2, h, m['stone_counter'])
+        [-w / 4, w / 4].each { |x| box(e, x - 0.22, -0.12, h, x + 0.22, 0.16, h + 0.1, m['porcelain']) }
+        box(e, -w / 2, -d / 2, h + 0.1, w / 2, -d / 2 + 0.02, h + 1.0, m['glass'])
+      when 'urinal'
+        box(e, -w / 2, -d / 2, 0.45, w / 2, d / 2, h + 0.45, m['porcelain'])
+      when 'wc_accessible'
+        box(e, -w / 2, -d / 2, 0.15, -w / 2 + 0.05, d / 2, h, m['teak'])
+        box(e, w / 2 - 0.05, -d / 2, 0.15, w / 2, d / 2, h, m['teak'])
+        box(e, -w / 2 + 0.15, -d / 2 + 0.2, 0.0, -w / 2 + 0.55, -d / 2 + 0.9, 0.45, m['porcelain'])
+        box(e, -w / 2 + 0.6, -d / 2 + 0.1, 0.7, -w / 2 + 1.4, -d / 2 + 0.14, 0.74, m['steel'])
+        box(e, w / 2 - 0.7, -d / 2 + 0.1, 0.0, w / 2 - 0.15, -d / 2 + 0.55, 0.85, m['porcelain'])
       when 'shower'
         box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, 0.05, m['stone_counter'])
         box(e, -w / 2, d / 2 - 0.02, 0.05, w / 2, d / 2, h, m['glass'])
@@ -178,6 +190,13 @@ module Cocoversen
         box(e, -0.2, -d / 2 + 0.15, 0.0, 0.2, -d / 2 + 0.75, 0.42, m['porcelain'])
       when 'kitchen_counter', 'kitchen_island'
         box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, h, m['steel'])
+      when 'kitchen_sink'
+        box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, h - 0.2, m['steel'])
+        box(e, -w / 2, -d / 2, h - 0.2, w / 2, -d / 2 + 0.06, h, m['steel'])
+        box(e, -w / 2, d / 2 - 0.06, h - 0.2, w / 2, d / 2, h, m['steel'])
+        box(e, -w / 2, -d / 2 + 0.06, h - 0.2, -w / 2 + 0.06, d / 2 - 0.06, h, m['steel'])
+        box(e, w / 2 - 0.06, -d / 2 + 0.06, h - 0.2, w / 2, d / 2 - 0.06, h, m['steel'])
+        box(e, -0.03, -d / 2 + 0.06, h - 0.2, 0.03, d / 2 - 0.06, h, m['steel'])
       when 'kitchen_range'
         box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, h, m['bronze'])
         box(e, -w / 2, -d / 2, 2.0, w / 2, d / 2 + 0.1, 2.5, m['steel'])

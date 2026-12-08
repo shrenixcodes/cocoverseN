@@ -232,6 +232,64 @@ def compute_open_edges(plan):
 # The design
 # ---------------------------------------------------------------------------------
 
+def toilet_block(p, bid, lvl, prefix, rect, access, access_room, programme, facade=None, vest=None):
+    """Split a toilet room into Ladies and Gents WCs, with a shared lobby if needed.
+
+    access: the edge (N/S/E/W) shared with access_room, which the doors open from.
+    vest: "low" or "high" puts a 1.4 m toilet lobby at that end of the access edge;
+    None places both WCs directly on the access edge.
+    """
+    x0, y0, x1, y1 = rect
+    vertical = access in ("W", "E")
+    depth = (x1 - x0) if vertical else (y1 - y0)
+    length = (y1 - y0) if vertical else (x1 - x0)
+
+    def world(a0, a1, b0, b1):
+        if access == "W":
+            return (x0 + a0, y0 + b0, x0 + a1, y0 + b1)
+        if access == "E":
+            return (x1 - a1, y0 + b0, x1 - a0, y0 + b1)
+        if access == "S":
+            return (x0 + b0, y0 + a0, x0 + b1, y0 + a1)
+        return (x0 + b0, y1 - a1, x0 + b1, y1 - a0)
+
+    def along(b):
+        return (y0 + b) if vertical else (x0 + b)
+
+    def across(a):
+        if access == "W":
+            return x0 + a
+        if access == "E":
+            return x1 - a
+        if access == "S":
+            return y0 + a
+        return y1 - a
+
+    facade = facade or {}
+    ids = {k: f"{prefix}.{k}" for k in ("lobby", "ladies", "gents")}
+    if vest:
+        b0, b1 = (0.0, 1.4) if vest == "low" else (length - 1.4, length)
+        r0, r1 = (1.4, length) if vest == "low" else (0.0, length - 1.4)
+        away = {"W": "N", "E": "N", "S": "E", "N": "E"}[access] if vest == "low" else             {"W": "S", "E": "S", "S": "W", "N": "W"}[access]
+        p.room(bid, lvl, ids["lobby"], "Toilet lobby", world(0, depth, b0, b1), programme=programme,
+               facade=facade)
+        p.room(bid, lvl, ids["ladies"], "Ladies WC", world(0, depth / 2, r0, r1), programme=programme,
+               fit="wc_ladies", front=away, facade=facade)
+        p.room(bid, lvl, ids["gents"], "Gents WC", world(depth / 2, depth, r0, r1), programme=programme,
+               fit="wc_gents", front=away, facade=facade)
+        p.link(access_room, ids["lobby"], "door", at=along((b0 + b1) / 2), width=1.0)
+        p.link(ids["lobby"], ids["ladies"], "door", at=across(depth / 4), width=0.9)
+        p.link(ids["lobby"], ids["gents"], "door", at=across(3 * depth / 4), width=0.9)
+    else:
+        away = {"W": "E", "E": "W", "S": "N", "N": "S"}[access]
+        p.room(bid, lvl, ids["ladies"], "Ladies WC", world(0, depth, 0, length / 2), programme=programme,
+               fit="wc_ladies", front=away, facade=facade)
+        p.room(bid, lvl, ids["gents"], "Gents WC", world(0, depth, length / 2, length), programme=programme,
+               fit="wc_gents", front=away, facade=facade)
+        p.link(access_room, ids["ladies"], "door", at=along(length / 2 - 1.0), width=0.9)
+        p.link(access_room, ids["gents"], "door", at=along(length / 2 + 1.0), width=0.9)
+
+
 def arrival_pavilion(p):
     z0 = PLINTH
     b = p.building("lobby", "Arrival pavilion", "public",
@@ -256,8 +314,8 @@ def arrival_pavilion(p):
       fit="lobby", facade={"S": "tall_glazed"})
     R("lobby", "L0", "lobby.lounge", "Waiting lounge", (121, 86, 139, 92.5), programme="waiting_lounge",
       fit="lobby_lounge", facade={"N": "tall_glazed"})
-    R("lobby", "L0", "lobby.toilets", "Public toilets", (139, 76, 148, 81.5), programme="public_toilets",
-      fit="toilets", front="W", facade={"E": "high", "S": "high"})
+    toilet_block(p, "lobby", "L0", "lobby.wc", (139, 76, 148, 81.5), "W", "lobby.entrance", "public_toilets",
+                 facade={"E": "high", "S": "high"}, vest="low")
     R("lobby", "L0", "lobby.office", "Front office (addition)", (139, 81.5, 148, 92.5), kind="addition",
       fit="office", facade={"E": "punched", "N": "punched"})
     for rid, rect in (("lobby.ver_s", (109.5, 73.5, 150.5, 76)), ("lobby.ver_n", (109.5, 92.5, 150.5, 95)),
@@ -267,7 +325,6 @@ def arrival_pavilion(p):
         p.link("lobby.entrance", a, "open")
     p.link("lobby.reception", "lobby.lounge", "open")
     p.link("lobby.bell", "lobby.luggage", "door", width=1.2)
-    p.link("lobby.entrance", "lobby.toilets", "door", at=79.0, width=1.2)
     p.link("lobby.entrance", "lobby.office", "door", at=84.0)
     p.link("lobby.reception", "lobby.staff", "door")
 
@@ -338,8 +395,8 @@ def dining_pavilion(p):
       facade={"W": "high", "S": "high"})
     R("dining", "L0", "dining.svc", "Service corridor + service lift", (81, 94, 86, 104), kind="circulation",
       programme="circulation_cores", facade={"S": "solid"})
-    R("dining", "L0", "dining.toilets", "F&B toilets", (86, 94, 91, 104), programme="fnb_toilets",
-      fit="toilets", front="E", facade={"S": "high"})
+    toilet_block(p, "dining", "L0", "dining.wc", (86, 94, 91, 104), "E", "dining.foyer", "fnb_toilets",
+                 facade={"S": "high"}, vest="high")
     R("dining", "L0", "dining.foyer", "Foyer, stair + lift", (91, 94, 98, 104), kind="circulation",
       programme="circulation_cores", facade={"S": "door_c"})
     R("dining", "L0", "dining.verandah", "Water-court verandah", (108, 95.2, 111.5, 114), kind="verandah")
@@ -349,7 +406,6 @@ def dining_pavilion(p):
     p.link("dining.cafe", "dining.lounge", "open")
     p.link("dining.cafe", "dining.foyer", "open")
     p.link("dining.foyer", "dining.buffet", "door", width=1.8)
-    p.link("dining.foyer", "dining.toilets", "door", at=102.2)
     p.link("dining.buffet", "dining.kitchen", "counter", width=3.0)
     p.link("dining.kitchen", "dining.servery", "door", width=1.5)
     p.link("dining.servery", "dining.specialty", "door", width=1.2)
@@ -365,8 +421,8 @@ def dining_pavilion(p):
       programme="rooftop_circulation")
     R("dining", "L1", "roof.bar", "Rooftop bar", (91, 101, 98, 107), programme="rooftop_bar", fit="bar",
       front="S")
-    R("dining", "L1", "roof.toilets", "Rooftop toilets", (98, 100, 105, 107), programme="rooftop_toilets",
-      fit="toilets", front="E")
+    toilet_block(p, "dining", "L1", "roof.wc", (98, 100, 105, 107), "W", "roof.bar", "rooftop_toilets",
+                 vest="high")
     R("dining", "L1", "roof.restaurant", "Rooftop restaurant", (91, 107, 108, 122),
       programme="rooftop_restaurant", fit="dining", facade={"N": "glazed", "W": "glazed", "E": "picture_window"})
     R("dining", "L1", "roof.kitchen", "Rooftop kitchen", (83, 108, 91, 118), programme="rooftop_kitchen",
@@ -382,7 +438,6 @@ def dining_pavilion(p):
     p.link("roof.stair", "roof.lobby", "open")
     p.link("roof.stair", "roof.bar", "open")
     p.link("roof.lobby", "roof.bar", "open")
-    p.link("roof.bar", "roof.toilets", "door")
     p.link("roof.bar", "roof.restaurant", "open")
     p.link("roof.kitchen", "roof.restaurant", "door", at=110.0, width=1.5)
     p.link("roof.store", "roof.kitchen", "door")
@@ -405,8 +460,8 @@ def event_hall(p):
       fit="banquet", front="S", facade={"W": "high"})
     R("events", "L0", "events.pantry", "Banquet pantry / service passage", (74, 82.5, 94, 86.5),
       kind="circulation", programme="circulation_cores", facade={"N": "high", "W": "solid"})
-    R("events", "L0", "events.toilets", "Event toilets", (94, 64, 102, 70.25), programme="banquet_toilets",
-      fit="toilets", front="N", facade={"S": "high", "E": "high"})
+    toilet_block(p, "events", "L0", "events.wc", (94, 64, 102, 70.25), "W", "events.prefunction",
+                 "banquet_toilets", facade={"S": "high", "E": "high"}, vest="low")
     R("events", "L0", "events.conference", "Conference room", (94, 70.25, 102, 76.5),
       programme="conference", fit="meeting", facade={"E": "door_c"})
     R("events", "L0", "events.meeting", "Small meeting room", (94, 76.5, 102, 82.75),
@@ -416,7 +471,6 @@ def event_hall(p):
     R("events", "L0", "events.colonnade", "East colonnade", (102, 64, 105.2, 86.5), kind="verandah")
     p.door("events.pantry", "W", 84.5, 1.8)
     p.link("events.prefunction", "events.hall", "door", at=[78.0, 84.0, 90.0], width=2.4)
-    p.link("events.prefunction", "events.toilets", "door", width=1.2)
     p.link("events.hall", "events.pantry", "door", at=[80.0, 88.0], width=1.8)
     p.link("events.hall", "events.conference", "door", width=1.2)
     p.link("events.hall", "events.meeting", "door", width=1.2)
@@ -451,11 +505,14 @@ def back_of_house(p):
              ("laundry", "Laundry", 88, 98, "laundry"), ("linen", "Linen", 98, 103, "linen"),
              ("housekeeping", "Housekeeping", 103, 110, "housekeeping")]
     for key, name, y0, y1, fit in bar_b:
+        if key == "staff_toilets":
+            toilet_block(p, "boh", "L0", "boh.wc", (40, y0, 50, y1), "S", "boh.staff_changing", key,
+                         facade={"E": "high", "W": "high"})
+            continue
         R("boh", "L0", f"boh.{key}", name, (40, y0, 50, y1), programme=key, fit=fit, front="W",
           facade={"E": "service", "W": "high"})
     p.link("boh.laundry", "boh.linen", "door", width=1.5)
     p.link("boh.linen", "boh.housekeeping", "door", width=1.5)
-    p.link("boh.staff_changing", "boh.staff_toilets", "door")
     R("boh", "L0", "boh.loading", "Loading dock", (50, 45, 60, 55), programme="loading", fit=None,
       facade={"S": "shutter", "W": "shutter"})
     p.link("boh.loading", "boh.receiving", "door", width=2.4)

@@ -149,6 +149,26 @@
    0.6,
    0.85
   ],
+  "basin_pair": [
+   1.5,
+   0.55,
+   0.85
+  ],
+  "urinal": [
+   0.45,
+   0.4,
+   0.6
+  ],
+  "wc_accessible": [
+   2.0,
+   2.2,
+   2.1
+  ],
+  "kitchen_sink": [
+   1.8,
+   0.7,
+   0.9
+  ],
   "kitchen_counter": [
    3.0,
    0.75,
@@ -590,7 +610,7 @@
      "kind": "ext",
      "t": 0.3,
      "face": "S",
-     "room": "lobby.toilets"
+     "room": "lobby.wc.lobby"
     },
     {
      "level": "L0",
@@ -865,18 +885,30 @@
      "axis": "y",
      "c": 139,
      "a": 76,
-     "b": 81.5,
+     "b": 77.4,
      "z": 0.6,
      "h": 6.0,
      "openings": [
       {
-       "at": 79.0,
-       "width": 1.2,
+       "at": 76.7,
+       "width": 1.0,
        "sill": 0.0,
        "head": 2.7,
        "kind": "door"
       }
      ],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 139,
+     "a": 77.4,
+     "b": 81.5,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
      "kind": "int",
      "t": 0.15
     },
@@ -915,12 +947,40 @@
     {
      "level": "L0",
      "axis": "x",
-     "c": 81.5,
+     "c": 77.4,
      "a": 139,
+     "b": 143.5,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [
+      {
+       "at": 141.25,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.7,
+       "kind": "door"
+      }
+     ],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 77.4,
+     "a": 143.5,
      "b": 148,
      "z": 0.6,
      "h": 6.0,
-     "openings": [],
+     "openings": [
+      {
+       "at": 145.75,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.7,
+       "kind": "door"
+      }
+     ],
      "kind": "int",
      "t": 0.15
     },
@@ -928,13 +988,27 @@
      "level": "L0",
      "axis": "y",
      "c": 148,
-     "a": 76,
+     "a": 76.0,
+     "b": 77.4,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
+     "kind": "ext",
+     "t": 0.3,
+     "face": "E",
+     "room": "lobby.wc.lobby"
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 148,
+     "a": 77.4,
      "b": 81.5,
      "z": 0.6,
      "h": 6.0,
      "openings": [
       {
-       "at": 78.75,
+       "at": 79.45,
        "width": 1.2,
        "sill": 4.6,
        "head": 5.4,
@@ -944,7 +1018,7 @@
      "kind": "ext",
      "t": 0.3,
      "face": "E",
-     "room": "lobby.toilets"
+     "room": "lobby.wc.gents"
     },
     {
      "level": "L0",
@@ -974,6 +1048,42 @@
      "t": 0.3,
      "face": "E",
      "room": "lobby.office"
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 81.5,
+     "a": 139,
+     "b": 143.5,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 81.5,
+     "a": 143.5,
+     "b": 148,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 143.5,
+     "a": 77.4,
+     "b": 81.5,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
     }
    ],
    "railings": [],
@@ -1104,43 +1214,75 @@
      ]
     },
     {
-     "room": "lobby.toilets",
+     "room": "lobby.wc.lobby",
+     "level": "L0",
+     "items": []
+    },
+    {
+     "room": "lobby.wc.ladies",
      "level": "L0",
      "items": [
       {
-       "name": "wc_cubicle",
-       "x": 147.2,
-       "y": 77.1,
-       "z": 0.6,
-       "rot": 90
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 147.2,
-       "y": 78.2,
-       "z": 0.6,
-       "rot": 90
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 147.2,
-       "y": 79.3,
-       "z": 0.6,
-       "rot": 90
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 147.2,
+       "name": "wc_accessible",
+       "x": 142.5,
        "y": 80.4,
        "z": 0.6,
-       "rot": 90
+       "rot": 180
       },
       {
-       "name": "basin_counter",
-       "x": 139.4,
-       "y": 78.75,
+       "name": "wc_cubicle",
+       "x": 140.95,
+       "y": 80.7,
        "z": 0.6,
-       "rot": 270
+       "rot": 180
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 139.85,
+       "y": 80.7,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "basin_pair",
+       "x": 141.25,
+       "y": 77.7,
+       "z": 0.6,
+       "rot": 0
+      }
+     ]
+    },
+    {
+     "room": "lobby.wc.gents",
+     "level": "L0",
+     "items": [
+      {
+       "name": "wc_accessible",
+       "x": 147.0,
+       "y": 80.4,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 145.45,
+       "y": 80.7,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "urinal",
+       "x": 144.0,
+       "y": 81.3,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "basin_pair",
+       "x": 145.75,
+       "y": 77.7,
+       "z": 0.6,
+       "rot": 0
       }
      ]
     },
@@ -1906,22 +2048,28 @@
      "axis": "x",
      "c": 94,
      "a": 86,
-     "b": 91,
+     "b": 88.5,
      "z": 0.6,
      "h": 4.2,
-     "openings": [
-      {
-       "at": 88.5,
-       "width": 1.2,
-       "sill": 2.8000000000000003,
-       "head": 3.6,
-       "kind": "window"
-      }
-     ],
+     "openings": [],
      "kind": "ext",
      "t": 0.3,
      "face": "S",
-     "room": "dining.toilets"
+     "room": "dining.wc.gents"
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 94,
+     "a": 88.5,
+     "b": 91,
+     "z": 0.6,
+     "h": 4.2,
+     "openings": [],
+     "kind": "ext",
+     "t": 0.3,
+     "face": "S",
+     "room": "dining.wc.ladies"
     },
     {
      "level": "L0",
@@ -2183,13 +2331,25 @@
      "level": "L0",
      "axis": "y",
      "c": 91,
-     "a": 94,
+     "a": 94.0,
+     "b": 102.6,
+     "z": 0.6,
+     "h": 4.2,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 91,
+     "a": 102.6,
      "b": 104,
      "z": 0.6,
      "h": 4.2,
      "openings": [
       {
-       "at": 102.2,
+       "at": 103.3,
        "width": 1.0,
        "sill": 0.0,
        "head": 2.7,
@@ -2522,7 +2682,71 @@
      "axis": "y",
      "c": 86,
      "a": 94,
+     "b": 102.6,
+     "z": 0.6,
+     "h": 4.2,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 86,
+     "a": 102.6,
      "b": 104,
+     "z": 0.6,
+     "h": 4.2,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 102.6,
+     "a": 86,
+     "b": 88.5,
+     "z": 0.6,
+     "h": 4.2,
+     "openings": [
+      {
+       "at": 87.25,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.7,
+       "kind": "door"
+      }
+     ],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 102.6,
+     "a": 88.5,
+     "b": 91,
+     "z": 0.6,
+     "h": 4.2,
+     "openings": [
+      {
+       "at": 89.75,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.7,
+       "kind": "door"
+      }
+     ],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 88.5,
+     "a": 94.0,
+     "b": 102.6,
      "z": 0.6,
      "h": 4.2,
      "openings": [],
@@ -2700,7 +2924,7 @@
      "axis": "y",
      "c": 98,
      "a": 94,
-     "b": 100,
+     "b": 100.0,
      "z": 4.8,
      "h": 3.6,
      "openings": [
@@ -2721,7 +2945,7 @@
      "level": "L1",
      "axis": "y",
      "c": 98,
-     "a": 100,
+     "a": 100.0,
      "b": 101,
      "z": 4.8,
      "h": 3.6,
@@ -2734,12 +2958,24 @@
      "axis": "y",
      "c": 98,
      "a": 101,
+     "b": 105.6,
+     "z": 4.8,
+     "h": 3.6,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L1",
+     "axis": "y",
+     "c": 98,
+     "a": 105.6,
      "b": 107,
      "z": 4.8,
      "h": 3.6,
      "openings": [
       {
-       "at": 104.0,
+       "at": 106.3,
        "width": 1.0,
        "sill": 0.0,
        "head": 2.4,
@@ -2786,36 +3022,54 @@
     {
      "level": "L1",
      "axis": "x",
-     "c": 100,
+     "c": 105.6,
      "a": 98,
+     "b": 101.5,
+     "z": 4.8,
+     "h": 3.6,
+     "openings": [
+      {
+       "at": 99.75,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.4,
+       "kind": "door"
+      }
+     ],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L1",
+     "axis": "x",
+     "c": 105.6,
+     "a": 101.5,
      "b": 105,
      "z": 4.8,
      "h": 3.6,
      "openings": [
       {
-       "at": 101.5,
-       "width": 1.4,
-       "sill": 0.9,
-       "head": 2.7,
-       "kind": "window"
+       "at": 103.25,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.4,
+       "kind": "door"
       }
      ],
-     "kind": "ext",
-     "t": 0.3,
-     "face": "S",
-     "room": "roof.toilets"
+     "kind": "int",
+     "t": 0.15
     },
     {
      "level": "L1",
      "axis": "y",
      "c": 105,
-     "a": 100,
-     "b": 107,
+     "a": 100.0,
+     "b": 105.6,
      "z": 4.8,
      "h": 3.6,
      "openings": [
       {
-       "at": 103.5,
+       "at": 102.8,
        "width": 1.4,
        "sill": 0.9,
        "head": 2.7,
@@ -2825,7 +3079,77 @@
      "kind": "ext",
      "t": 0.3,
      "face": "E",
-     "room": "roof.toilets"
+     "room": "roof.wc.gents"
+    },
+    {
+     "level": "L1",
+     "axis": "y",
+     "c": 105,
+     "a": 105.6,
+     "b": 107,
+     "z": 4.8,
+     "h": 3.6,
+     "openings": [],
+     "kind": "ext",
+     "t": 0.3,
+     "face": "E",
+     "room": "roof.wc.lobby"
+    },
+    {
+     "level": "L1",
+     "axis": "x",
+     "c": 100.0,
+     "a": 98,
+     "b": 101.5,
+     "z": 4.8,
+     "h": 3.6,
+     "openings": [
+      {
+       "at": 99.75,
+       "width": 1.4,
+       "sill": 0.9,
+       "head": 2.7,
+       "kind": "window"
+      }
+     ],
+     "kind": "ext",
+     "t": 0.3,
+     "face": "S",
+     "room": "roof.wc.ladies"
+    },
+    {
+     "level": "L1",
+     "axis": "x",
+     "c": 100.0,
+     "a": 101.5,
+     "b": 105,
+     "z": 4.8,
+     "h": 3.6,
+     "openings": [
+      {
+       "at": 103.25,
+       "width": 1.4,
+       "sill": 0.9,
+       "head": 2.7,
+       "kind": "window"
+      }
+     ],
+     "kind": "ext",
+     "t": 0.3,
+     "face": "S",
+     "room": "roof.wc.gents"
+    },
+    {
+     "level": "L1",
+     "axis": "y",
+     "c": 101.5,
+     "a": 100.0,
+     "b": 105.6,
+     "z": 4.8,
+     "h": 3.6,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
     },
     {
      "level": "L1",
@@ -3494,6 +3818,13 @@
      "level": "L0",
      "items": [
       {
+       "name": "kitchen_sink",
+       "x": 89.7,
+       "y": 114.65,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
        "name": "kitchen_counter",
        "x": 76.1,
        "y": 104.4,
@@ -3591,76 +3922,108 @@
      "items": []
     },
     {
-     "room": "dining.toilets",
+     "room": "dining.wc.lobby",
+     "level": "L0",
+     "items": []
+    },
+    {
+     "room": "dining.wc.ladies",
+     "level": "L0",
+     "items": [
+      {
+       "name": "wc_cubicle",
+       "x": 89.3,
+       "y": 94.55,
+       "z": 0.6,
+       "rot": 270
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 89.3,
+       "y": 95.65,
+       "z": 0.6,
+       "rot": 270
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 89.3,
+       "y": 96.75,
+       "z": 0.6,
+       "rot": 270
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 89.3,
+       "y": 97.85,
+       "z": 0.6,
+       "rot": 270
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 89.3,
+       "y": 98.95,
+       "z": 0.6,
+       "rot": 270
+      },
+      {
+       "name": "basin_pair",
+       "x": 90.7,
+       "y": 101.55,
+       "z": 0.6,
+       "rot": 90
+      }
+     ]
+    },
+    {
+     "room": "dining.wc.gents",
      "level": "L0",
      "items": [
       {
        "name": "wc_cubicle",
        "x": 86.8,
-       "y": 103.4,
+       "y": 94.55,
        "z": 0.6,
        "rot": 270
       },
       {
        "name": "wc_cubicle",
        "x": 86.8,
-       "y": 102.3,
+       "y": 95.65,
        "z": 0.6,
        "rot": 270
       },
       {
        "name": "wc_cubicle",
        "x": 86.8,
-       "y": 101.2,
+       "y": 96.75,
        "z": 0.6,
        "rot": 270
       },
       {
-       "name": "wc_cubicle",
-       "x": 86.8,
-       "y": 100.1,
+       "name": "urinal",
+       "x": 86.2,
+       "y": 97.8,
        "z": 0.6,
        "rot": 270
       },
       {
-       "name": "wc_cubicle",
-       "x": 86.8,
-       "y": 99.0,
+       "name": "urinal",
+       "x": 86.2,
+       "y": 98.6,
        "z": 0.6,
        "rot": 270
       },
       {
-       "name": "wc_cubicle",
-       "x": 86.8,
-       "y": 97.9,
+       "name": "urinal",
+       "x": 86.2,
+       "y": 99.4,
        "z": 0.6,
        "rot": 270
       },
       {
-       "name": "wc_cubicle",
-       "x": 86.8,
-       "y": 96.8,
-       "z": 0.6,
-       "rot": 270
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 86.8,
-       "y": 95.7,
-       "z": 0.6,
-       "rot": 270
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 86.8,
-       "y": 94.6,
-       "z": 0.6,
-       "rot": 270
-      },
-      {
-       "name": "basin_counter",
-       "x": 90.6,
-       "y": 99.0,
+       "name": "basin_pair",
+       "x": 88.2,
+       "y": 101.55,
        "z": 0.6,
        "rot": 90
       }
@@ -3749,55 +4112,66 @@
      ]
     },
     {
-     "room": "roof.toilets",
+     "room": "roof.wc.lobby",
+     "level": "L1",
+     "items": []
+    },
+    {
+     "room": "roof.wc.ladies",
      "level": "L1",
      "items": [
       {
        "name": "wc_cubicle",
-       "x": 98.8,
-       "y": 106.25,
+       "x": 98.55,
+       "y": 100.8,
        "z": 4.8,
-       "rot": 270
+       "rot": 0
       },
       {
        "name": "wc_cubicle",
-       "x": 98.8,
-       "y": 105.15,
+       "x": 99.65,
+       "y": 100.8,
        "z": 4.8,
-       "rot": 270
+       "rot": 0
       },
+      {
+       "name": "basin_pair",
+       "x": 101.2,
+       "y": 104.55,
+       "z": 4.8,
+       "rot": 90
+      }
+     ]
+    },
+    {
+     "room": "roof.wc.gents",
+     "level": "L1",
+     "items": [
       {
        "name": "wc_cubicle",
-       "x": 98.8,
-       "y": 104.05,
+       "x": 102.05,
+       "y": 100.8,
        "z": 4.8,
-       "rot": 270
+       "rot": 0
       },
       {
-       "name": "wc_cubicle",
-       "x": 98.8,
-       "y": 102.95,
+       "name": "urinal",
+       "x": 104.5,
+       "y": 100.2,
        "z": 4.8,
-       "rot": 270
+       "rot": 0
       },
       {
-       "name": "wc_cubicle",
-       "x": 98.8,
-       "y": 101.85,
+       "name": "urinal",
+       "x": 103.7,
+       "y": 100.2,
        "z": 4.8,
-       "rot": 270
+       "rot": 0
       },
       {
-       "name": "wc_cubicle",
-       "x": 98.8,
-       "y": 100.75,
-       "z": 4.8,
-       "rot": 270
-      },
-      {
-       "name": "basin_counter",
-       "x": 104.6,
-       "y": 103.5,
+       "name": "basin_pair",
+       "x": 104.7,
+       "y": 104.55,
        "z": 4.8,
        "rot": 90
       }
@@ -3953,6 +4327,13 @@
      "room": "roof.kitchen",
      "level": "L1",
      "items": [
+      {
+       "name": "kitchen_sink",
+       "x": 90.65,
+       "y": 109.3,
+       "z": 4.8,
+       "rot": 90
+      },
       {
        "name": "kitchen_counter",
        "x": 83.4,
@@ -4386,7 +4767,7 @@
      "kind": "ext",
      "t": 0.3,
      "face": "S",
-     "room": "events.toilets"
+     "room": "events.wc.lobby"
     },
     {
      "level": "L0",
@@ -4507,18 +4888,30 @@
      "axis": "y",
      "c": 94,
      "a": 64,
-     "b": 70,
+     "b": 65.4,
      "z": 0.6,
      "h": 6.0,
      "openings": [
       {
-       "at": 67.0,
-       "width": 1.2,
+       "at": 64.7,
+       "width": 1.0,
        "sill": 0.0,
        "head": 2.7,
        "kind": "door"
       }
      ],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 94,
+     "a": 65.4,
+     "b": 70,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
      "kind": "int",
      "t": 0.15
     },
@@ -4700,12 +5093,40 @@
     {
      "level": "L0",
      "axis": "x",
-     "c": 70.25,
+     "c": 65.4,
      "a": 94,
+     "b": 98.0,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [
+      {
+       "at": 96.0,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.7,
+       "kind": "door"
+      }
+     ],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 65.4,
+     "a": 98.0,
      "b": 102,
      "z": 0.6,
      "h": 6.0,
-     "openings": [],
+     "openings": [
+      {
+       "at": 100.0,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.7,
+       "kind": "door"
+      }
+     ],
      "kind": "int",
      "t": 0.15
     },
@@ -4713,13 +5134,27 @@
      "level": "L0",
      "axis": "y",
      "c": 102,
-     "a": 64,
+     "a": 64.0,
+     "b": 65.4,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
+     "kind": "ext",
+     "t": 0.3,
+     "face": "E",
+     "room": "events.wc.lobby"
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 102,
+     "a": 65.4,
      "b": 70.25,
      "z": 0.6,
      "h": 6.0,
      "openings": [
       {
-       "at": 67.125,
+       "at": 67.825,
        "width": 1.2,
        "sill": 4.6,
        "head": 5.4,
@@ -4729,7 +5164,7 @@
      "kind": "ext",
      "t": 0.3,
      "face": "E",
-     "room": "events.toilets"
+     "room": "events.wc.gents"
     },
     {
      "level": "L0",
@@ -4788,6 +5223,42 @@
      "t": 0.3,
      "face": "E",
      "room": "events.store"
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 70.25,
+     "a": 94,
+     "b": 98.0,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 70.25,
+     "a": 98.0,
+     "b": 102,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 98.0,
+     "a": 65.4,
+     "b": 70.25,
+     "z": 0.6,
+     "h": 6.0,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
     },
     {
      "level": "L0",
@@ -4904,64 +5375,75 @@
      "items": []
     },
     {
-     "room": "events.toilets",
+     "room": "events.wc.lobby",
+     "level": "L0",
+     "items": []
+    },
+    {
+     "room": "events.wc.ladies",
      "level": "L0",
      "items": [
       {
        "name": "wc_cubicle",
-       "x": 94.7,
-       "y": 64.8,
-       "z": 0.6,
-       "rot": 0
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 95.8,
-       "y": 64.8,
-       "z": 0.6,
-       "rot": 0
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 96.9,
-       "y": 64.8,
-       "z": 0.6,
-       "rot": 0
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 98.0,
-       "y": 64.8,
-       "z": 0.6,
-       "rot": 0
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 99.1,
-       "y": 64.8,
-       "z": 0.6,
-       "rot": 0
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 100.2,
-       "y": 64.8,
-       "z": 0.6,
-       "rot": 0
-      },
-      {
-       "name": "wc_cubicle",
-       "x": 101.3,
-       "y": 64.8,
-       "z": 0.6,
-       "rot": 0
-      },
-      {
-       "name": "basin_counter",
-       "x": 98.0,
-       "y": 69.85,
+       "x": 97.45,
+       "y": 69.45,
        "z": 0.6,
        "rot": 180
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 96.35,
+       "y": 69.45,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 95.25,
+       "y": 69.45,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "basin_pair",
+       "x": 94.3,
+       "y": 66.45,
+       "z": 0.6,
+       "rot": 270
+      }
+     ]
+    },
+    {
+     "room": "events.wc.gents",
+     "level": "L0",
+     "items": [
+      {
+       "name": "wc_cubicle",
+       "x": 101.45,
+       "y": 69.45,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 100.35,
+       "y": 69.45,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "urinal",
+       "x": 98.5,
+       "y": 70.05,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "basin_pair",
+       "x": 98.3,
+       "y": 66.45,
+       "z": 0.6,
+       "rot": 270
       }
      ]
     },
@@ -5900,7 +6382,7 @@
      "kind": "ext",
      "t": 0.3,
      "face": "W",
-     "room": "boh.staff_toilets"
+     "room": "boh.wc.ladies"
     },
     {
      "level": "L0",
@@ -6147,15 +6629,15 @@
       {
        "at": 78.0,
        "width": 1.2,
-       "sill": 0.0,
-       "head": 2.4,
-       "kind": "door"
+       "sill": 3.1,
+       "head": 3.9,
+       "kind": "window"
       }
      ],
      "kind": "ext",
      "t": 0.3,
      "face": "E",
-     "room": "boh.staff_toilets"
+     "room": "boh.wc.gents"
     },
     {
      "level": "L0",
@@ -6302,13 +6784,33 @@
      "axis": "x",
      "c": 76,
      "a": 40,
+     "b": 45.0,
+     "z": 0.6,
+     "h": 4.5,
+     "openings": [
+      {
+       "at": 44.0,
+       "width": 0.9,
+       "sill": 0.0,
+       "head": 2.7,
+       "kind": "door"
+      }
+     ],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 76,
+     "a": 45.0,
      "b": 50,
      "z": 0.6,
      "h": 4.5,
      "openings": [
       {
-       "at": 45.0,
-       "width": 1.0,
+       "at": 46.0,
+       "width": 0.9,
        "sill": 0.0,
        "head": 2.7,
        "kind": "door"
@@ -6322,7 +6824,31 @@
      "axis": "x",
      "c": 80,
      "a": 40,
+     "b": 45.0,
+     "z": 0.6,
+     "h": 4.5,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "x",
+     "c": 80,
+     "a": 45.0,
      "b": 50,
+     "z": 0.6,
+     "h": 4.5,
+     "openings": [],
+     "kind": "int",
+     "t": 0.15
+    },
+    {
+     "level": "L0",
+     "axis": "y",
+     "c": 45.0,
+     "a": 76,
+     "b": 80,
      "z": 0.6,
      "h": 4.5,
      "openings": [],
@@ -6587,6 +7113,13 @@
      "level": "L0",
      "items": [
       {
+       "name": "kitchen_sink",
+       "x": 69.65,
+       "y": 66.95,
+       "z": 0.6,
+       "rot": 90
+      },
+      {
        "name": "kitchen_counter",
        "x": 60.4,
        "y": 68.0,
@@ -6603,7 +7136,7 @@
       {
        "name": "kitchen_range",
        "x": 69.5,
-       "y": 68.0,
+       "y": 69.05,
        "z": 0.6,
        "rot": 90
       }
@@ -6614,6 +7147,13 @@
      "level": "L0",
      "items": [
       {
+       "name": "kitchen_sink",
+       "x": 69.65,
+       "y": 70.95,
+       "z": 0.6,
+       "rot": 90
+      },
+      {
        "name": "kitchen_counter",
        "x": 60.4,
        "y": 72.5,
@@ -6630,7 +7170,7 @@
       {
        "name": "kitchen_range",
        "x": 69.5,
-       "y": 72.5,
+       "y": 74.05,
        "z": 0.6,
        "rot": 90
       }
@@ -6640,6 +7180,13 @@
      "room": "boh.main_kitchen",
      "level": "L0",
      "items": [
+      {
+       "name": "kitchen_sink",
+       "x": 69.65,
+       "y": 76.3,
+       "z": 0.6,
+       "rot": 90
+      },
       {
        "name": "kitchen_counter",
        "x": 60.4,
@@ -6800,36 +7347,70 @@
      ]
     },
     {
-     "room": "boh.staff_toilets",
+     "room": "boh.wc.ladies",
      "level": "L0",
      "items": [
       {
-       "name": "wc_cubicle",
-       "x": 49.2,
-       "y": 76.9,
+       "name": "wc_accessible",
+       "x": 44.0,
+       "y": 78.9,
        "z": 0.6,
-       "rot": 90
+       "rot": 180
       },
       {
        "name": "wc_cubicle",
-       "x": 49.2,
-       "y": 78.0,
+       "x": 42.45,
+       "y": 79.2,
        "z": 0.6,
-       "rot": 90
+       "rot": 180
       },
       {
        "name": "wc_cubicle",
-       "x": 49.2,
-       "y": 79.1,
+       "x": 41.35,
+       "y": 79.2,
        "z": 0.6,
-       "rot": 90
+       "rot": 180
       },
       {
-       "name": "basin_counter",
-       "x": 40.4,
-       "y": 78.0,
+       "name": "basin_pair",
+       "x": 42.5,
+       "y": 76.3,
        "z": 0.6,
-       "rot": 270
+       "rot": 0
+      }
+     ]
+    },
+    {
+     "room": "boh.wc.gents",
+     "level": "L0",
+     "items": [
+      {
+       "name": "wc_accessible",
+       "x": 49.0,
+       "y": 78.9,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "wc_cubicle",
+       "x": 47.45,
+       "y": 79.2,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "urinal",
+       "x": 45.5,
+       "y": 79.8,
+       "z": 0.6,
+       "rot": 180
+      },
+      {
+       "name": "basin_pair",
+       "x": 47.5,
+       "y": 76.3,
+       "z": 0.6,
+       "rot": 0
       }
      ]
     },
@@ -29854,20 +30435,60 @@
    }
   },
   {
-   "id": "lobby.toilets",
-   "name": "Public toilets",
+   "id": "lobby.wc.lobby",
+   "name": "Toilet lobby",
    "building": "lobby",
    "level": "L0",
    "rect": [
     139,
-    76,
+    76.0,
+    148,
+    77.4
+   ],
+   "kind": "enclosed",
+   "programme": "public_toilets",
+   "fit": null,
+   "front": "N",
+   "facade": {
+    "E": "high",
+    "S": "high"
+   }
+  },
+  {
+   "id": "lobby.wc.ladies",
+   "name": "Ladies WC",
+   "building": "lobby",
+   "level": "L0",
+   "rect": [
+    139,
+    77.4,
+    143.5,
+    81.5
+   ],
+   "kind": "enclosed",
+   "programme": "public_toilets",
+   "fit": "wc_ladies",
+   "front": "N",
+   "facade": {
+    "E": "high",
+    "S": "high"
+   }
+  },
+  {
+   "id": "lobby.wc.gents",
+   "name": "Gents WC",
+   "building": "lobby",
+   "level": "L0",
+   "rect": [
+    143.5,
+    77.4,
     148,
     81.5
    ],
    "kind": "enclosed",
    "programme": "public_toilets",
-   "fit": "toilets",
-   "front": "W",
+   "fit": "wc_gents",
+   "front": "N",
    "facade": {
     "E": "high",
     "S": "high"
@@ -30135,20 +30756,58 @@
    }
   },
   {
-   "id": "dining.toilets",
-   "name": "F&B toilets",
+   "id": "dining.wc.lobby",
+   "name": "Toilet lobby",
    "building": "dining",
    "level": "L0",
    "rect": [
     86,
-    94,
+    102.6,
     91,
     104
    ],
    "kind": "enclosed",
    "programme": "fnb_toilets",
-   "fit": "toilets",
-   "front": "E",
+   "fit": null,
+   "front": "N",
+   "facade": {
+    "S": "high"
+   }
+  },
+  {
+   "id": "dining.wc.ladies",
+   "name": "Ladies WC",
+   "building": "dining",
+   "level": "L0",
+   "rect": [
+    88.5,
+    94.0,
+    91,
+    102.6
+   ],
+   "kind": "enclosed",
+   "programme": "fnb_toilets",
+   "fit": "wc_ladies",
+   "front": "S",
+   "facade": {
+    "S": "high"
+   }
+  },
+  {
+   "id": "dining.wc.gents",
+   "name": "Gents WC",
+   "building": "dining",
+   "level": "L0",
+   "rect": [
+    86,
+    94.0,
+    88.5,
+    102.6
+   ],
+   "kind": "enclosed",
+   "programme": "fnb_toilets",
+   "fit": "wc_gents",
+   "front": "S",
    "facade": {
     "S": "high"
    }
@@ -30241,20 +30900,54 @@
    "facade": {}
   },
   {
-   "id": "roof.toilets",
-   "name": "Rooftop toilets",
+   "id": "roof.wc.lobby",
+   "name": "Toilet lobby",
    "building": "dining",
    "level": "L1",
    "rect": [
     98,
-    100,
+    105.6,
     105,
     107
    ],
    "kind": "enclosed",
    "programme": "rooftop_toilets",
-   "fit": "toilets",
-   "front": "E",
+   "fit": null,
+   "front": "N",
+   "facade": {}
+  },
+  {
+   "id": "roof.wc.ladies",
+   "name": "Ladies WC",
+   "building": "dining",
+   "level": "L1",
+   "rect": [
+    98,
+    100.0,
+    101.5,
+    105.6
+   ],
+   "kind": "enclosed",
+   "programme": "rooftop_toilets",
+   "fit": "wc_ladies",
+   "front": "S",
+   "facade": {}
+  },
+  {
+   "id": "roof.wc.gents",
+   "name": "Gents WC",
+   "building": "dining",
+   "level": "L1",
+   "rect": [
+    101.5,
+    100.0,
+    105,
+    105.6
+   ],
+   "kind": "enclosed",
+   "programme": "rooftop_toilets",
+   "fit": "wc_gents",
+   "front": "S",
    "facade": {}
   },
   {
@@ -30430,19 +31123,59 @@
    }
   },
   {
-   "id": "events.toilets",
-   "name": "Event toilets",
+   "id": "events.wc.lobby",
+   "name": "Toilet lobby",
    "building": "events",
    "level": "L0",
    "rect": [
     94,
-    64,
+    64.0,
+    102,
+    65.4
+   ],
+   "kind": "enclosed",
+   "programme": "banquet_toilets",
+   "fit": null,
+   "front": "N",
+   "facade": {
+    "S": "high",
+    "E": "high"
+   }
+  },
+  {
+   "id": "events.wc.ladies",
+   "name": "Ladies WC",
+   "building": "events",
+   "level": "L0",
+   "rect": [
+    94,
+    65.4,
+    98.0,
+    70.25
+   ],
+   "kind": "enclosed",
+   "programme": "banquet_toilets",
+   "fit": "wc_ladies",
+   "front": "N",
+   "facade": {
+    "S": "high",
+    "E": "high"
+   }
+  },
+  {
+   "id": "events.wc.gents",
+   "name": "Gents WC",
+   "building": "events",
+   "level": "L0",
+   "rect": [
+    98.0,
+    65.4,
     102,
     70.25
    ],
    "kind": "enclosed",
    "programme": "banquet_toilets",
-   "fit": "toilets",
+   "fit": "wc_gents",
    "front": "N",
    "facade": {
     "S": "high",
@@ -30719,22 +31452,42 @@
    }
   },
   {
-   "id": "boh.staff_toilets",
-   "name": "Staff toilets",
+   "id": "boh.wc.ladies",
+   "name": "Ladies WC",
    "building": "boh",
    "level": "L0",
    "rect": [
     40,
+    76,
+    45.0,
+    80
+   ],
+   "kind": "enclosed",
+   "programme": "staff_toilets",
+   "fit": "wc_ladies",
+   "front": "N",
+   "facade": {
+    "E": "high",
+    "W": "high"
+   }
+  },
+  {
+   "id": "boh.wc.gents",
+   "name": "Gents WC",
+   "building": "boh",
+   "level": "L0",
+   "rect": [
+    45.0,
     76,
     50,
     80
    ],
    "kind": "enclosed",
    "programme": "staff_toilets",
-   "fit": "toilets",
-   "front": "W",
+   "fit": "wc_gents",
+   "front": "N",
    "facade": {
-    "E": "service",
+    "E": "high",
     "W": "high"
    }
   },
