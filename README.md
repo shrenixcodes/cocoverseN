@@ -16,13 +16,13 @@ block.
 | [`docs/03-area-statement.md`](docs/03-area-statement.md) | Required vs proposed areas (generated) |
 | [`docs/04-sketchup-model.md`](docs/04-sketchup-model.md) | How to open or rebuild the model, tags, components, scenes |
 | [`docs/05-drawing-set.md`](docs/05-drawing-set.md) | The architectural drawing set: sheet list, layers, QC, rebuild steps |
-| [`cad/`](cad) | 32-sheet A1 drawing set as DWG, DXF and PDF, plus the monochrome plot style |
+| [`cad/`](cad) | 32-sheet A1 working drawing set (DWG/DXF/PDF, CTB) and 3D CAD model (`cocoversen_3d.dwg` / `.dxf`) |
 | [`model/cocoversen_hotel.skp`](model/cocoversen_hotel.skp) | Editable SketchUp model with 15 tags, 85 component definitions and 16 scenes |
 | [`sketchup/`](sketchup) | SketchUp Ruby builder that creates the whole model, plus an offline test harness |
 | [`drawings/`](drawings) | Master plan, floor plans, roof plan, zoning and circulation diagrams, sections, elevation (SVG) |
 | [`renders/`](renders) | Preview images of every scene, generated from the model geometry |
 | [`design/`](design) | Client programme (`programme.json`) and the generated layout data (`layout.json`) |
-| [`tools/`](tools) | Python tools: master plan, area statement, drawings, `.skp` writer, previews, CAD drawing set |
+| [`tools/`](tools) | Python tools: master plan, area statement, drawings, `.skp` writer, previews, 2D and 3D CAD |
 
 ## Design in brief
 
@@ -59,6 +59,7 @@ ruby   sketchup/test/run_offline.rb # run the SketchUp builder offline and check
 python tools/skp_writer.py          # model/cocoversen_hotel.skp
 python tools/preview.py             # renders/*.png
 python tools/drawing_set.py --oda <ODAFileConverter.exe>   # cad/*.dwg, *.dxf, *.pdf
+python tools/cad_3d.py      --oda <ODAFileConverter.exe>   # cad/cocoversen_3d.dwg, .dxf
 ```
 
 You can also build inside SketchUp from the Ruby Console. See
