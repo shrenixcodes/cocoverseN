@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# SketchUp autosave and backup files
+*.skb
+*~.skp
+*.tmp
+
+# Build logs written by the SketchUp builder
+sketchup/out/*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local environment and secrets
+.env
+.env.*
+
+# Agent and tool metadata
+.claude/
+.cursor/
