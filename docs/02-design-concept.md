@@ -38,14 +38,16 @@ calculated in [03-area-statement.md](03-area-statement.md).
 | Volume | Levels | Programme | Character |
 | --- | --- | --- | --- |
 | **Gateway pavilion** | G | Security, gate | Stone portal under a low hipped roof, framing the avenue |
-| **Arrival pavilion** | G (tall) | Lobby group, front office | Large hipped clay-tile roof on stone columns with a 2.5 m verandah all round. On entry the lobby frames the reflecting pool and the chhatri beyond. |
+| **Arrival pavilion** | G (tall) | Lobby group, front office | Two-tier clay-tile roof: a hipped skirt over a 2.5 m verandah, a band of clerestory glazing, and a raised upper hip. On entry the lobby frames the reflecting pool and the chhatri beyond. |
 | **Dining pavilion** | G + rooftop pavilion | Restaurants / F&B, rooftop | Café and lounge open onto the water court. All-day dining opens north and east onto the pool terrace. The specialty restaurant faces west. A lighter rooftop pavilion and terrace sit above for sunset views. |
 | **Durbar (event) hall** | G (7 m clear) | Banquet / events | Pre-function opens through a colonnade onto an event lawn and forecourt, so event traffic never crosses the guest heart. |
 | **Back-of-house** | G | BOH | Two flat-roofed bars around a service court, screened by planting and a stone wall. Solar PV goes on the roofs. |
 | **Guest courts ×4** | G+1 | 20 rooms each | Two 25 m bars facing each other across an 18 m garden court, closed at one end by a stair/lift core with a chhatri. Rooms face outward to the landscape, and open galleries face the court. |
 
-No building is higher than G+1, and each roof covers one wing at most. Ridge
-lines stay below 12 m.
+No building is higher than G+1, and each roof covers one wing at most. Guest
+wing ridges are at 11.5 m. Only the two-tier roofs of the arrival pavilion
+(14.3 m) and the event hall (13.8 m) rise higher. They mark the public heart
+from across the site and stay under the assumed 15 m limit.
 
 ### Guest room module (45 m² gross)
 
@@ -77,11 +79,11 @@ counted as floor area. First-floor rooms sit under a 1.5 m roof overhang.
 | --- | --- |
 | Plinths, columns, portals | Local buff sandstone, honed |
 | Walls | Lime plaster in warm ivory over thick masonry for thermal mass. Deep window reveals of 450 mm. |
-| Roofs | Low-pitched (25°) hipped roofs in handmade terracotta tile with deep timber eaves, as in the reference image. BOH and rooftop terraces have flat roofs with parapets. |
+| Roofs | Handmade terracotta tile with deep, dark timber eaves, as in the reference image. The arrival pavilion and event hall have two-tier roofs (25° skirt, clerestory band, 25–30° upper hip). Guest wings have 28° hips, the gateway and gazebos 32–35° pyramids. BOH and the rooftop service rooms have flat roofs with parapets. |
 | Screens | Sandstone *jaali* panels on south and west balconies and on the event hall pre-function |
 | Openings | Timber-framed, recessed glazing on north and east faces. Punched windows with shades on south and west. |
 | Paving | Kota stone and sandstone setts. Timber decking at the pool. |
-| Signature elements | Chhatri pavilions (water court and guest-court cores), water channels in every court |
+| Signature elements | Chhatri pavilions (water court and guest-court cores), water channels in every court, pyramid-roofed timber gazebos on the pool terrace and over the lotus pond |
 
 The style is contemporary, not a themed palace: no ornament that is not also
 shade, structure or screen.
@@ -90,8 +92,12 @@ shade, structure or screen.
 
 - The **water court** is a long reflecting pool on the main axis with a chhatri
   at its north end, flanked by shaded seating under trees.
-- The **pool terrace** has a 36 m × 12 m infinity-edge pool facing the hills,
-  cabanas and a timber deck.
+- The **pool terrace** is raised 1.2 m above the water court and reached by
+  broad, 36 m-wide steps. It is the plaza-and-steps moment of the reference
+  image. It carries a 36 m × 12 m infinity-edge pool facing the hills,
+  pyramid-roofed cabanas and a timber deck.
+- The **lotus pond** east of the lobby has a timber boardwalk from the
+  lobby verandah to a gazebo standing over the water, ringed by palms.
 - **Guest-court gardens** each have a *char bagh* layout: cross water channels
   and four planted beds.
 - The **perimeter woodland belt** uses native trees (neem, khejri, amaltas,

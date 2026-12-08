@@ -116,8 +116,8 @@ every copy:
 - **Doors and windows**: one definition per kind and size, such as
   `Window 1.40x1.80`.
 - **Structure**: columns, one definition per size and height.
-- **Screens and pavilions**: jaali screens and chhatris.
-- **Landscape**: trees (neem, peepal, khejri, amaltas, palm, orchard),
+- **Screens and pavilions**: jaali screens and chhatris. Gazebos, two-tier roofs and the clerestory bands are grouped geometry.
+- **Landscape**: trees (neem, peepal, khejri, amaltas, palm, orchard), shrubs,
   bollards, lantern posts and cars.
 
 ### Scenes
@@ -135,14 +135,19 @@ every copy:
 | 09 | Water court | Along the reflecting pool to the chhatri |
 | 10 | Overall exterior perspective | Bird's-eye view from the south-east |
 | 11 | Guest court garden | Inside the char bagh court of C3 |
+| 12 | Guestroom interior | First-floor room in court C3, looking out to the balcony |
+| 13 | Rooftop restaurant | Interior of the rooftop pavilion on the dining building |
+| 14 | Event forecourt | Event hall pre-function behind its jaali screens |
+| 15 | Lotus pond and gazebo | Boardwalk and gazebo over the pond east of the lobby |
+| 16 | Aerial from the south-west | Oblique bird's-eye view framed like the reference image |
 
 Shadows are set for 15 November, 10:30 IST, at 24.58° N, 73.71° E.
 
 ## Rendering
 
-The images in [`renders/`](../renders) come from `tools/preview.py`, a simple
-flat-shaded rasteriser used to check the model. They are not presentation
-renders. For final images, open the `.skp` and render the scenes with V-Ray,
+The images in [`renders/`](../renders) come from `tools/preview.py`, a small
+software rasteriser with sun shadows, distance haze and anti-aliasing, used to
+check and present the model. They are not photoreal renders. For final images, open the `.skp` and render the scenes with V-Ray,
 Enscape, D5 or SketchUp's own export (**File › Export › 2D Graphic**).
 
 ## Changing the design
