@@ -1,3 +1,68 @@
 # cocoverseN
 
-adde yaar
+Architectural design and SketchUp model for an **80-key, low-rise luxury hotel**:
+the *cocoverseN hill heritage resort*. It is planned as a "village of courts"
+of single-storey and G+1 pavilions, garden courts and water, not as a hotel
+block.
+
+![Bird's-eye view](renders/10-overall-exterior-perspective.png)
+
+## What is here
+
+| Path | Contents |
+| --- | --- |
+| [`docs/01-programme-analysis.md`](docs/01-programme-analysis.md) | Programme review, corrected totals, missing information and assumptions |
+| [`docs/02-design-concept.md`](docs/02-design-concept.md) | Concept, zoning, building configuration, materials, landscape, climate, circulation |
+| [`docs/03-area-statement.md`](docs/03-area-statement.md) | Required vs proposed areas (generated) |
+| [`docs/04-sketchup-model.md`](docs/04-sketchup-model.md) | How to open or rebuild the model, tags, components, scenes |
+| [`model/cocoversen_hotel.skp`](model/cocoversen_hotel.skp) | Editable SketchUp model with 15 tags, 77 component definitions and 11 scenes |
+| [`sketchup/`](sketchup) | SketchUp Ruby builder that creates the whole model, plus an offline test harness |
+| [`drawings/`](drawings) | Master plan, floor plans, roof plan, zoning and circulation diagrams, sections, elevation (SVG) |
+| [`renders/`](renders) | Preview images of every scene, generated from the model geometry |
+| [`design/`](design) | Client programme (`programme.json`) and the generated layout data (`layout.json`) |
+| [`tools/`](tools) | Python tools: master plan, area statement, drawings, `.skp` writer, previews |
+
+## Design in brief
+
+- **Arrival sequence**: gateway pavilion → neem avenue → arrival court with
+  fountain → porte-cochère → a tall, open lobby looking straight down the water
+  court to the pool and the hills.
+- **Public heart**: arrival pavilion, dining pavilion with a rooftop restaurant
+  and terraces, and the Durbar event hall with its own forecourt.
+- **Guest courts**: four G+1 courts of 20 rooms. Each court has two bars around
+  a *char bagh* garden. Every room faces the landscape and is reached by an
+  open gallery, not an internal corridor.
+- **Service**: back-of-house is screened to the west with its own gate and
+  yard. A covered service corridor links it to the event hall and the dining
+  kitchen, and a perimeter buggy track serves housekeeping.
+- **Architectural language**: sandstone plinths and columns, lime plaster, deep
+  terracotta hip roofs, jaali screens, chhatris and water channels.
+
+The client programme's printed subtotals leave out 1,340 m² of line items. This
+design works to the corrected 8,000 m² enclosed total; see the
+[programme analysis](docs/01-programme-analysis.md).
+
+## Rebuilding everything
+
+Requirements: Python 3.11+ with `numpy` and `Pillow`, Ruby 3.4, and SketchUp
+(for `SketchUpAPI.dll`). `skp_writer.py` is Windows-only.
+
+```bash
+python tools/masterplan.py          # design/layout.json
+python tools/area_statement.py      # docs/03-area-statement.md and layout checks
+python tools/drawings.py            # drawings/*.svg
+ruby   sketchup/test/run_offline.rb # run the SketchUp builder offline and check it
+python tools/skp_writer.py          # model/cocoversen_hotel.skp
+python tools/preview.py             # renders/*.png
+```
+
+You can also build inside SketchUp from the Ruby Console. See
+[docs/04-sketchup-model.md](docs/04-sketchup-model.md).
+
+## Assumptions
+
+The brief gives no site. The design assumes a 260 m × 200 m site in the
+Aravalli foothills of Rajasthan, with road access from the south and views to
+the north. Every assumption, and every space the programme leaves out (spa,
+pool plant, front office, staff housing), is listed in the
+[programme analysis](docs/01-programme-analysis.md).
