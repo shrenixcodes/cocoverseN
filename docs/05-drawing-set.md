@@ -101,20 +101,20 @@ Every build of `tools/drawing_set.py` runs these checks and fails if any of them
 - **DXF audit:** the DXF is re-read and audited, and must have no errors.
 - **DWG round trip:** the DWG is converted back and must have the same entity count as the DXF.
 
+Areas are checked against the programme by `tools/area_statement.py`.
+
 ## 3D CAD model (`cocoversen_3d.dwg` / `.dxf`)
 
-`tools/cad_3d.py` exports the full SketchUp scene ([`sketchup/out/scene.json`](../sketchup/out/scene.json)) to 3D DXF and DWG in millimetres (`$INSUNITS = 4`, `1:1`) so it aligns with [`cad/cocoversen_drawing_set.dwg`](../cad/cocoversen_drawing_set.dwg).
+`tools/cad_3d.py` exports the full SketchUp scene to 3D DXF and DWG. It reads `sketchup/out/scene.json`, which `ruby sketchup/test/run_offline.rb` writes and git does not track. The export is in millimetres (`$INSUNITS = 4`, `1:1`), so it aligns with [`cad/cocoversen_drawing_set.dwg`](../cad/cocoversen_drawing_set.dwg).
 
 - **Geometry & blocks:** 85 component `BLOCK` definitions placed via 2,313 `INSERT` references, 15 building level/service wrapper blocks, and 25,960 `3DFACE` polygons carrying SketchUp true RGB colours, nearest ACI colours and glazing/water transparency.
 - **15 layers (matching SketchUp):** `0` plus `Site`, `Level 0 - Ground floor`, `Level 1 - First floor`, `Structure`, `External walls`, `Internal walls`, `Doors & windows`, `Roofs`, `Furniture`, `Landscape`, `Water features`, `Lighting`, `Circulation` and `Service areas`. Turn off or freeze element layers (`Roofs`, `Furniture`, `Landscape`, etc.) to hide categories across the model; freeze `Level 0 - Ground floor`, `Level 1 - First floor` or `Service areas` to hide whole floors or the back-of-house zone.
 - **Views & verification:** includes 16 named `VIEW`s matching the SketchUp scenes, an aerial 3D opening `*Active` viewport, a 0-error `ezdxf` audit and strict entity-count parity after ODA DWG conversion.
 
-Areas are checked against the programme by `tools/area_statement.py`.
-
 ## Rebuilding
 
 ```bash
-pip install -r tools/requirements-cad.txt
+pip install -r requirements.txt
 python tools/drawing_set.py --oda "C:/Program Files/ODA/ODAFileConverter 26.x/ODAFileConverter.exe"
 python tools/cad_3d.py --oda "C:/Program Files/ODA/ODAFileConverter 26.x/ODAFileConverter.exe"
 ```

@@ -3,7 +3,7 @@
     python tools/drawing_set.py [--oda "C:/Program Files/ODA/ODAFileConverter/ODAFileConverter.exe"]
                                 [--only A-101,A-201] [--no-pdf] [--no-dwg]
 
-Needs the packages in tools/requirements-cad.txt. The DWG is written by the
+Needs the packages in requirements.txt. The DWG is written by the
 free ODA File Converter (https://www.opendesign.com/guestfiles/oda_file_converter);
 pass its path with --oda or set ODA_FILE_CONVERTER. Writes to cad/.
 """

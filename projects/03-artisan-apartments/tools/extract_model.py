@@ -13,7 +13,19 @@ import numpy as np
 from shapely.geometry import MultiPoint
 
 APARTS_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SDK = Path(r"D:\sketchup\SketchUp")
+def _find_sdk():
+    """Folder holding SketchUpAPI.dll: $SKETCHUP_SDK, a standard install, or D:\\sketchup\\SketchUp."""
+    env = os.environ.get("SKETCHUP_SDK")
+    if env:
+        return Path(env)
+    for base in (Path(r"C:\Program Files\SketchUp"), Path(r"C:\Program Files (x86)\SketchUp")):
+        for cand in sorted(base.glob("SketchUp 20*/SketchUp"), reverse=True):
+            if (cand / "SketchUpAPI.dll").exists():
+                return cand
+    return Path(r"D:\sketchup\SketchUp")
+
+
+DEFAULT_SDK = _find_sdk()
 DEFAULT_SKP = APARTS_ROOT / "model" / "APARTSFINAL.skp"
 DEFAULT_OUT = APARTS_ROOT / "out" / "model_extract.json"
 IN2M = 0.0254
