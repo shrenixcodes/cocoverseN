@@ -83,6 +83,21 @@ module Cocoversen
       layer_group(e, 'Hedges', 'Landscape') do |g|
         l['hedges'].each { |h| polyline_box(g, h['points'], h['w'], 0.0, h['h'], @m['hedge']) }
       end
+      layer_group(e, 'Raised terraces & boardwalks', 'Landscape') do |g|
+        (l['terraces'] || []).each do |t|
+          rect_box(g, t['rect'], 0.0, t['h'], @m['sandstone_dark'], @m[t['material']] || @m['kota'])
+        end
+        (l['decks'] || []).each do |d|
+          x0, y0, x1, y1 = d['rect']
+          box(g, x0, y0, d['z'] - 0.12, x1, y1, d['z'], @m['teak_deck'])
+          [[x0 + 0.3, y0 + 0.3], [x1 - 0.3, y0 + 0.3], [x1 - 0.3, y1 - 0.3], [x0 + 0.3, y1 - 0.3]].each do |px, py|
+            box(g, px - 0.1, py - 0.1, -0.6, px + 0.1, py + 0.1, d['z'] - 0.12, @m['teak'])
+          end
+        end
+      end
+      layer_group(e, 'Gazebos', 'Landscape') do |g|
+        (l['gazebos'] || []).each { |gz| gazebo(g, gz) }
+      end
       layer_group(e, 'Steps & ramps', 'Circulation') do |g|
         l['steps'].each { |s| steps(g, s) }
         l['ramps'].each { |r| ramp(g, r['rect'], r['z0'], r['z1'], r['dir'], @m['sandstone']) }
@@ -108,7 +123,7 @@ module Cocoversen
       trees = add_group(e, 'Trees', 'Landscape')
       l['trees'].each_with_index do |t, i|
         scale = 0.85 + 0.3 * ((i * 37) % 11) / 10.0
-        @lib.place(trees.entities, @lib.tree(t['type']), t['x'], t['y'], 0.0, (i * 47) % 360, scale)
+        @lib.place(trees.entities, @lib.tree(t['type']), t['x'], t['y'], t['z'] || 0.0, (i * 47) % 360, scale)
       end
       lights = add_group(e, 'Landscape lighting', 'Lighting')
       l['lights'].each { |lt| @lib.place(lights.entities, @lib.light(lt['type']), lt['x'], lt['y'], 0.0) }
@@ -179,17 +194,33 @@ module Cocoversen
       end
     end
 
+    # Open timber gazebo: four posts carrying a steep pyramid roof.
+    def gazebo(ents, gz)
+      x0, y0, x1, y1 = gz['rect']
+      z0 = gz['z'].to_f
+      z1 = z0 + gz['h'].to_f
+      [[x0 + 0.2, y0 + 0.2], [x1 - 0.2, y0 + 0.2], [x1 - 0.2, y1 - 0.2], [x0 + 0.2, y1 - 0.2]].each do |px, py|
+        box(ents, px - 0.12, py - 0.12, z0, px + 0.12, py + 0.12, z1, @m['teak'])
+      end
+      box(ents, x0, y0, z1 - 0.25, x1, y0 + 0.2, z1, @m['teak'])
+      box(ents, x0, y1 - 0.2, z1 - 0.25, x1, y1, z1, @m['teak'])
+      sub = ents.add_group
+      sub.name = 'Gazebo roof'
+      hip_roof(sub.entities, [x0 - 0.8, y0 - 0.8, x1 + 0.8, y1 + 0.8], z1 + 0.25, gz['pitch'], @m['terracotta'], @m['teak'])
+    end
+
     def water(ents, w)
       x0, y0, x1, y1 = w['rect']
+      base = (w['z'] || 0.0).to_f
       coping = w['kind'] == 'channel' ? 0.12 : 0.3
       top = w['kind'] == 'channel' ? 0.18 : 0.12
-      mat = w['kind'] == 'pool' || w['kind'] == 'infinity_trough' ? @m['water_pool'] : @m['water']
+      mat = %w[pool infinity_trough].include?(w['kind']) ? @m['water_pool'] : @m['water']
       st = @m['sandstone']
-      box(ents, x0 - coping, y0 - coping, 0, x1 + coping, y0, top, st)
-      box(ents, x0 - coping, y1, 0, x1 + coping, y1 + coping, top, st)
-      box(ents, x0 - coping, y0, 0, x0, y1, top, st)
-      box(ents, x1, y0, 0, x1 + coping, y1, top, st)
-      flat(ents, w['rect'], top - 0.05, mat)
+      box(ents, x0 - coping, y0 - coping, base, x1 + coping, y0, base + top, st)
+      box(ents, x0 - coping, y1, base, x1 + coping, y1 + coping, base + top, st)
+      box(ents, x0 - coping, y0, base, x0, y1, base + top, st)
+      box(ents, x1, y0, base, x1 + coping, y1, base + top, st)
+      flat(ents, w['rect'], base + top - 0.05, mat)
     end
 
     def fountain(ents, f)

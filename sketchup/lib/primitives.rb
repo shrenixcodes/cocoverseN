@@ -140,6 +140,44 @@ module Cocoversen
       rise
     end
 
+    # Two-tier roof: a lower hipped skirt, a band of clerestory glazing and a
+    # raised upper hip, as on the pavilions in the reference image.
+    # Returns the ridge height above z.
+    def tiered_roof(ents, spec, mat, soffit_mat, glass_mat, post_mat)
+      x0, y0, x1, y1 = spec['rect']
+      z = spec['z'].to_f
+      d = spec['inset'].to_f
+      h1 = d * Math.tan(spec['pitch'] * Math::PI / 180.0)
+      zc = z + h1 + spec['clerestory'].to_f
+      lower = ents.add_group
+      lower.name = 'Lower roof tier'
+      le = lower.entities
+      o = [pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)]
+      i = [pt(x0 + d, y0 + d, z + h1), pt(x1 - d, y0 + d, z + h1), pt(x1 - d, y1 - d, z + h1), pt(x0 + d, y1 - d, z + h1)]
+      4.times { |k| face(le, [o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]], mat) }
+      face(le, i, soffit_mat)
+      zb = z - 0.25
+      b = [pt(x0, y0, zb), pt(x1, y0, zb), pt(x1, y1, zb), pt(x0, y1, zb)]
+      face(le, b.reverse, soffit_mat)
+      4.times { |k| face(le, [b[k], b[(k + 1) % 4], o[(k + 1) % 4], o[k]], soffit_mat) }
+
+      band = ents.add_group
+      band.name = 'Clerestory'
+      be = band.entities
+      inner = [x0 + d, y0 + d, x1 - d, y1 - d]
+      box(be, inner[0] + 0.15, inner[1] + 0.15, z + h1, inner[2] - 0.15, inner[3] - 0.15, zc, glass_mat)
+      [[inner[0], inner[1]], [inner[2], inner[1]], [inner[2], inner[3]], [inner[0], inner[3]]].each do |px, py|
+        box(be, px - 0.15, py - 0.15, z + h1, px + 0.15, py + 0.15, zc, post_mat)
+      end
+
+      upper = ents.add_group
+      upper.name = 'Upper roof tier'
+      u = spec['upper_overhang'].to_f
+      rise = hip_roof(upper.entities, [inner[0] - u, inner[1] - u, inner[2] + u, inner[3] + u], zc,
+                      spec['upper_pitch'], mat, soffit_mat)
+      zc + rise - z
+    end
+
     # Solid ramp rising toward dir (N/S/E/W).
     def ramp(ents, rect, z0, z1, dir, mat)
       x0, y0, x1, y1 = rect

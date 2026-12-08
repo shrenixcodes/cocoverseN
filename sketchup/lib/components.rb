@@ -276,7 +276,8 @@ module Cocoversen
       'peepal' => { trunk: 3.4, r: 4.2, squash: 0.7, mat: 'foliage_dark', blobs: 3 },
       'khejri' => { trunk: 2.6, r: 3.0, squash: 0.45, mat: 'foliage_olive', blobs: 2 },
       'amaltas' => { trunk: 2.4, r: 2.4, squash: 0.8, mat: 'foliage_yellow', blobs: 2 },
-      'orchard' => { trunk: 1.4, r: 1.8, squash: 0.8, mat: 'foliage', blobs: 1 }
+      'orchard' => { trunk: 1.4, r: 1.8, squash: 0.8, mat: 'foliage', blobs: 1 },
+      'shrub' => { trunk: 0.0, r: 0.7, squash: 0.75, mat: 'hedge', blobs: 1 }
     }.freeze
 
     def tree(type)
@@ -294,7 +295,7 @@ module Cocoversen
           end
         else
           spec = TREES.fetch(type)
-          cylinder(e, 0, 0, 0.22, 0.0, spec[:trunk] + spec[:r] * 0.4, @m['bark'], 8)
+          cylinder(e, 0, 0, 0.22, 0.0, spec[:trunk] + spec[:r] * 0.4, @m['bark'], 8) if spec[:trunk] > 0
           r = spec[:r]
           base = spec[:trunk] + r * spec[:squash]
           sphere(e, 0, 0, base, r, @m[spec[:mat]], spec[:squash], 10)
