@@ -1,7 +1,7 @@
 """Master compositor building the editable Haat / Workshop Complex A1 DXF, DWG, PDF working drawing set and report.
 
 Usage:
-    python haat/tools/build_haat_set.py --oda path/to/ODAFileConverter.exe
+    python projects/02-haat-workshop-complex/tools/build_haat_set.py --oda path/to/ODAFileConverter.exe
 """
 
 from __future__ import annotations
@@ -456,7 +456,7 @@ def render_pdf(doc, sheets: list[Sheet], path: Path) -> int:
     out.set_metadata({
         "title": "Haat / Workshop Complex - Architectural Working Drawing Set",
         "subject": "11-sheet A1 architectural drawing set generated from HAATFINAL.skp",
-        "creator": "haat/tools/build_haat_set.py",
+        "creator": "projects/02-haat-workshop-complex/tools/build_haat_set.py",
     })
     out.save(str(path), garbage=3, deflate=True)
     return out.page_count
@@ -485,11 +485,11 @@ def write_analysis_report(data: dict, pdf_pages: int, dxf_counts: dict, dwg_coun
 
     md = f"""# Haat / Workshop Complex - Architectural Analysis, Verification & Missing-Information Report
 
-**Primary Source of Truth:** `{data['source_file']}` (extracted cleanly via `SketchUpAPI.dll` -> `haat/out/model_extract.json`)  
+**Primary Source of Truth:** `{data['source_file']}` (extracted cleanly via `SketchUpAPI.dll` -> `projects/02-haat-workshop-complex/out/model_extract.json`)  
 **Display Units:** `{data['units']}` (all CAD plans/details drafted 1:1 in `mm`; vertical levels in `m` above normalized Datum `FGL ±0.000 m = raw SKP -0.500 m`)  
 **Geolocation & Orientation:** `NorthAngle = {data['geolocation']['north_angle_deg']} deg` (`+Y` = True North; lat/lon unconfigured in SKP = `0.0014, 0.0007`)  
 
-**Generated Deliverables (`haat/cad/` & `haat/docs/`):**
+**Generated Deliverables (`projects/02-haat-workshop-complex/cad/` & `docs/`):**
 - Native AutoCAD R2018 DWG: [`{BASENAME}.dwg`](../cad/{BASENAME}.dwg)
 - AutoCAD R2018 DXF Backup: [`{BASENAME}.dxf`](../cad/{BASENAME}.dxf)
 - Monochrome Plot Style Table: [`{CTB_NAME}`](../cad/{CTB_NAME})

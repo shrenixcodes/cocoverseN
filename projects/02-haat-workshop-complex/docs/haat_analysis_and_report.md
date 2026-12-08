@@ -1,10 +1,10 @@
 # Haat / Workshop Complex - Architectural Analysis, Verification & Missing-Information Report
 
-**Primary Source of Truth:** `0ee0ebed-802a-4747-819d-f6dce70bac88-bfd32e84-4f57-454d-a984-b52745eacdb3-skp.skp` (extracted cleanly via `SketchUpAPI.dll` -> `haat/out/model_extract.json`)  
+**Primary Source of Truth:** [`HAATFINAL.skp`](../model/HAATFINAL.skp) (extracted cleanly via `SketchUpAPI.dll` -> `projects/02-haat-workshop-complex/out/model_extract.json`)  
 **Display Units:** `Millimeters` (all CAD plans/details drafted 1:1 in `mm`; vertical levels in `m` above normalized Datum `FGL ±0.000 m = raw SKP -0.500 m`)  
 **Geolocation & Orientation:** `NorthAngle = 0.0 deg` (`+Y` = True North; lat/lon unconfigured in SKP = `0.0014, 0.0007`)  
 
-**Generated Deliverables (`haat/cad/` & `haat/docs/`):**
+**Generated Deliverables (`projects/02-haat-workshop-complex/cad/` & `docs/`):**
 - Native AutoCAD R2018 DWG: [`haat_workshop_complex_drawing_set.dwg`](../cad/haat_workshop_complex_drawing_set.dwg)
 - AutoCAD R2018 DXF Backup: [`haat_workshop_complex_drawing_set.dxf`](../cad/haat_workshop_complex_drawing_set.dxf)
 - Monochrome Plot Style Table: [`haat_complex-mono.ctb`](../cad/haat_complex-mono.ctb)

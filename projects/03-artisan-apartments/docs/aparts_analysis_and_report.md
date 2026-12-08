@@ -1,9 +1,9 @@
 # Artisan Apartments (`40 x 2BHK`) & Community Hub - Architectural Verification & Audit Report
 
-**Primary Source of Truth:** `0ee0ebed-802a-4747-819d-f6dce70bac88-90c84719-2713-4193-b24d-f36a5394ecff-skp.skp` (`SketchUpAPI.dll` B-rep extraction -> `aparts/out/model_extract.json`)  
+**Primary Source of Truth:** [`APARTSFINAL.skp`](../model/APARTSFINAL.skp) (`SketchUpAPI.dll` B-rep extraction -> `projects/03-artisan-apartments/out/model_extract.json`)  
 **Display Units:** `Meters` (CAD plans/details drafted 1:1 in `mm`; elevations in `m` relative to Ground `±0.000 m`)  
 **Geolocation & Orientation:** `lat=30.3165 N, lon=78.0322 E`, `NorthAngle=0.0 deg` (`+Y` = True North)  
-**Deliverables (`aparts/cad/` & `aparts/docs/`):**
+**Deliverables (`projects/03-artisan-apartments/cad/` & `docs/`):**
 - Native AutoCAD R2018 DWG: [`artisan_apartments_drawing_set.dwg`](../cad/artisan_apartments_drawing_set.dwg)
 - AutoCAD R2018 DXF Backup: [`artisan_apartments_drawing_set.dxf`](../cad/artisan_apartments_drawing_set.dxf)
 - Monochrome Plot Style Table: [`aparts_complex-mono.ctb`](../cad/aparts_complex-mono.ctb)

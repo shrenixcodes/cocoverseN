@@ -2,7 +2,7 @@
 
 Uses SketchUp C SDK (SketchUpAPI.dll) to extract exact 3D B-rep faces, holes,
 inherited group materials, scenes, shadow/north angle, and simplified botanical
-hulls for photorealistic USDZ landscape instances into cottage/out/model_extract.json.
+hulls for photorealistic USDZ landscape instances into projects/01-1bhk-cottage/out/model_extract.json.
 """
 
 from __future__ import annotations
@@ -18,11 +18,9 @@ from pathlib import Path
 import numpy as np
 from shapely.geometry import MultiPoint
 
-DEFAULT_SDK = Path(r"D:\sketchup\SketchUp")
-DEFAULT_SKP = Path(
-    r"C:\Users\subho\.t3\userdata\attachments\0ee0ebed-802a-4747-819d-f6dce70bac88-46d0b9aa-57e2-420a-94b8-29998cb7f381-skp.skp"
-)
 COTTAGE_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SDK = Path(r"D:\sketchup\SketchUp")
+DEFAULT_SKP = COTTAGE_ROOT / "model" / "COTTAGEFINAL.skp"
 DEFAULT_OUT = COTTAGE_ROOT / "out" / "model_extract.json"
 IN2M = 0.0254
 

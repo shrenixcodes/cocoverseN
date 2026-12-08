@@ -12,11 +12,9 @@ from pathlib import Path
 import numpy as np
 from shapely.geometry import MultiPoint
 
-DEFAULT_SDK = Path(r"D:\sketchup\SketchUp")
-DEFAULT_SKP = Path(
-    r"C:\Users\subho\.t3\userdata\attachments\0ee0ebed-802a-4747-819d-f6dce70bac88-90c84719-2713-4193-b24d-f36a5394ecff-skp.skp"
-)
 APARTS_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SDK = Path(r"D:\sketchup\SketchUp")
+DEFAULT_SKP = APARTS_ROOT / "model" / "APARTSFINAL.skp"
 DEFAULT_OUT = APARTS_ROOT / "out" / "model_extract.json"
 IN2M = 0.0254
 

@@ -1,13 +1,13 @@
 # 1 BHK Cottage Architectural Analysis, Verification & Missing-Information Report
 
-**Primary Source of Truth:** `0ee0ebed-802a-4747-819d-f6dce70bac88-46d0b9aa-57e2-420a-94b8-29998cb7f381-skp.skp` (extracted directly via `SketchUpAPI.dll`)  
+**Primary Source of Truth:** [`COTTAGEFINAL.skp`](../model/COTTAGEFINAL.skp) (extracted directly via `SketchUpAPI.dll`)  
 **Display Units:** `Meters` (documented at 1:1 in millimetres; levels in metres)  
 **Geolocation & Orientation:** Latitude `30.3165 N`, Longitude `78.0322 E` (Dehradun, India), `NorthAngle = 0.0 deg` (`+Y` axis = True North)  
-**Deliverables Generated:**
-- AutoCAD 2018 DWG: `cottage/cad/1bhk_cottage_drawing_set.dwg`
-- AutoCAD R2018 DXF: `cottage/cad/1bhk_cottage_drawing_set.dxf`
-- Monochrome Plot Style: `cottage/cad/1bhk_cottage-mono.ctb`
-- Multi-Sheet A1 Vector PDF (`9` pages): `cottage/cad/1bhk_cottage_drawing_set.pdf`
+**Deliverables Generated (`projects/01-1bhk-cottage/cad/`):**
+- AutoCAD 2018 DWG: [`1bhk_cottage_drawing_set.dwg`](../cad/1bhk_cottage_drawing_set.dwg)
+- AutoCAD R2018 DXF: [`1bhk_cottage_drawing_set.dxf`](../cad/1bhk_cottage_drawing_set.dxf)
+- Monochrome Plot Style: [`1bhk_cottage-mono.ctb`](../cad/1bhk_cottage-mono.ctb)
+- Multi-Sheet A1 Vector PDF (`9` pages): [`1bhk_cottage_drawing_set.pdf`](../cad/1bhk_cottage_drawing_set.pdf)
 
 ---
 

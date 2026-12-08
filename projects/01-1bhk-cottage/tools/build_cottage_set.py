@@ -1,7 +1,7 @@
 """Master compositor building the editable 1 BHK Cottage A1 DXF, DWG, PDF drawing set and analysis report.
 
 Usage:
-    python cottage/tools/build_cottage_set.py --oda path/to/ODAFileConverter.exe
+    python projects/01-1bhk-cottage/tools/build_cottage_set.py --oda path/to/ODAFileConverter.exe
 """
 
 from __future__ import annotations
@@ -353,7 +353,7 @@ def render_pdf(doc, sheets: list[Sheet], path: Path) -> int:
     out.set_metadata({
         "title": "1 BHK Cottage - Architectural Drawing Set",
         "subject": "Ground floor plan, sections, elevations, details and schedules from COTTAGEFINAL.skp",
-        "creator": "cottage/tools/build_cottage_set.py",
+        "creator": "projects/01-1bhk-cottage/tools/build_cottage_set.py",
     })
     out.save(str(path), garbage=3, deflate=True)
     return out.page_count
@@ -386,10 +386,10 @@ def write_analysis_report(data: dict, pdf_pages: int, dxf_counts: dict, dwg_coun
 **Display Units:** `{data['units']}` (documented at 1:1 in millimetres; levels in metres)  
 **Geolocation & Orientation:** Latitude `{data['geolocation']['lat']} N`, Longitude `{data['geolocation']['lon']} E` (Dehradun, India), `NorthAngle = {data['geolocation']['north_angle_deg']} deg` (`+Y` axis = True North)  
 **Deliverables Generated:**
-- AutoCAD 2018 DWG: `cottage/cad/{BASENAME}.dwg`
-- AutoCAD R2018 DXF: `cottage/cad/{BASENAME}.dxf`
-- Monochrome Plot Style: `cottage/cad/{CTB_NAME}`
-- Multi-Sheet A1 Vector PDF (`{pdf_pages}` pages): `cottage/cad/{BASENAME}.pdf`
+- AutoCAD 2018 DWG: `projects/01-1bhk-cottage/cad/{BASENAME}.dwg`
+- AutoCAD R2018 DXF: `projects/01-1bhk-cottage/cad/{BASENAME}.dxf`
+- Monochrome Plot Style: `projects/01-1bhk-cottage/cad/{CTB_NAME}`
+- Multi-Sheet A1 Vector PDF (`{pdf_pages}` pages): `projects/01-1bhk-cottage/cad/{BASENAME}.pdf`
 
 ---
 

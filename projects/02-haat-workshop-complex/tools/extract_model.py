@@ -1,6 +1,6 @@
 """Extract complete architectural B-rep geometry and shop taxonomy from HAATFINAL.skp.
 
-Produces cottage-style lightweight exact B-rep cache at haat/out/model_extract.json
+Produces lightweight exact B-rep cache at projects/02-haat-workshop-complex/out/model_extract.json
 with Datum normalized to FGL / Pier Base = +-0.000 m (also storing raw SKP Z offset +0.500 m),
 all 16 shops systematically numbered S-01..S-16 across 4 Pavilion Clusters (SW, NW, SE, NE),
 exact structural members, stair flights, piers, walkway decks, and USDZ proxies/hulls.
@@ -18,11 +18,9 @@ from pathlib import Path
 import numpy as np
 from shapely.geometry import MultiPoint
 
-DEFAULT_SDK = Path(r"D:\sketchup\SketchUp")
-DEFAULT_SKP = Path(
-    r"C:\Users\subho\.t3\userdata\attachments\0ee0ebed-802a-4747-819d-f6dce70bac88-bfd32e84-4f57-454d-a984-b52745eacdb3-skp.skp"
-)
 HAAT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SDK = Path(r"D:\sketchup\SketchUp")
+DEFAULT_SKP = HAAT_ROOT / "model" / "HAATFINAL.skp"
 DEFAULT_OUT = HAAT_ROOT / "out" / "model_extract.json"
 IN2M = 0.0254
 # Shift Z by +0.500 m so Pier Base / Courtyard FGL = +-0.000 m and Walkway/Shop FFL = +0.640 m

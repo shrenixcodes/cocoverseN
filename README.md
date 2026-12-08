@@ -72,3 +72,15 @@ Aravalli foothills of Rajasthan, with road access from the south and views to
 the north. Every assumption, and every space the programme leaves out (spa,
 pool plant, front office, staff housing), is listed in the
 [programme analysis](docs/01-programme-analysis.md).
+
+---
+
+## Standalone Typology Packages (`projects/`)
+
+Each typology below has its own self-contained SketchUp model, CAD exports (`DWG`, `DXF`, `CTB`, `PDF`), technical verification report, and Python extraction/drafting scripts:
+
+| Project Folder | Model | CAD Outputs | Verification Report |
+| --- | --- | --- | --- |
+| [`projects/01-1bhk-cottage/`](projects/01-1bhk-cottage) | `COTTAGEFINAL.skp` | [9-sheet A1 DWG/DXF/PDF](projects/01-1bhk-cottage/cad/1bhk_cottage_drawing_set.pdf) | [Analysis & Audit Report](projects/01-1bhk-cottage/docs/cottage_model_analysis_and_report.md) |
+| [`projects/02-haat-workshop-complex/`](projects/02-haat-workshop-complex) | `HAATFINAL.skp` | [11-sheet A1 DWG/DXF/PDF](projects/02-haat-workshop-complex/cad/haat_workshop_complex_drawing_set.pdf) | [Analysis & Audit Report](projects/02-haat-workshop-complex/docs/haat_analysis_and_report.md) |
+| [`projects/03-artisan-apartments/`](projects/03-artisan-apartments) | `APARTSFINAL.skp` | [11-sheet A1 DWG/DXF/PDF](projects/03-artisan-apartments/cad/artisan_apartments_drawing_set.pdf) | [Analysis & Audit Report](projects/03-artisan-apartments/docs/aparts_analysis_and_report.md) |

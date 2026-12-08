@@ -1,7 +1,7 @@
 """Master compositor building editable Artisan Apartments (40x2BHK) A1 DXF, DWG, PDF & Report.
 
 Usage:
-    python aparts/tools/build_aparts_set.py --oda path/to/ODAFileConverter.exe
+    python projects/03-artisan-apartments/tools/build_aparts_set.py --oda path/to/ODAFileConverter.exe
 """
 
 from __future__ import annotations
@@ -373,7 +373,7 @@ def render_pdf(doc, sheets: list[Sheet], path: Path) -> int:
     out.set_metadata({
         "title": "Artisan Apartments (40x2BHK) & Community Hub - Architectural Drawing Set",
         "subject": "11-sheet A1 architectural drawing set generated from APARTSFINAL.skp",
-        "creator": "aparts/tools/build_aparts_set.py",
+        "creator": "projects/03-artisan-apartments/tools/build_aparts_set.py",
     })
     out.save(str(path), garbage=3, deflate=True)
     return out.page_count
@@ -391,10 +391,10 @@ def write_analysis_report(data: dict, pdf_pages: int, dxf_counts: dict, dwg_coun
 
     md = f"""# Artisan Apartments (`40 x 2BHK`) & Community Hub - Architectural Verification & Audit Report
 
-**Primary Source of Truth:** `{data['source_file']}` (`SketchUpAPI.dll` B-rep extraction -> `aparts/out/model_extract.json`)  
+**Primary Source of Truth:** `{data['source_file']}` (`SketchUpAPI.dll` B-rep extraction -> `projects/03-artisan-apartments/out/model_extract.json`)  
 **Display Units:** `{data['units']}` (CAD plans/details drafted 1:1 in `mm`; elevations in `m` relative to Ground `±0.000 m`)  
 **Geolocation & Orientation:** `lat={data['geolocation']['lat']} N, lon={data['geolocation']['lon']} E`, `NorthAngle={data['geolocation']['north_angle_deg']} deg` (`+Y` = True North)  
-**Deliverables (`aparts/cad/` & `aparts/docs/`):**
+**Deliverables (`projects/03-artisan-apartments/cad/` & `docs/`):**
 - Native AutoCAD R2018 DWG: [`{BASENAME}.dwg`](../cad/{BASENAME}.dwg)
 - AutoCAD R2018 DXF Backup: [`{BASENAME}.dxf`](../cad/{BASENAME}.dxf)
 - Monochrome Plot Style Table: [`{CTB_NAME}`](../cad/{CTB_NAME})
