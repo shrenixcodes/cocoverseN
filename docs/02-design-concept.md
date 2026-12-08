@@ -45,9 +45,10 @@ calculated in [03-area-statement.md](03-area-statement.md).
 | **Guest courts ×4** | G+1 | 20 rooms each | Two 25 m bars facing each other across an 18 m garden court, closed at one end by a stair/lift core with a chhatri. Rooms face outward to the landscape, and open galleries face the court. |
 
 No building is higher than G+1, and each roof covers one wing at most. Guest
-wing ridges are at 11.5 m. Only the two-tier roofs of the arrival pavilion
-(14.3 m) and the event hall (13.8 m) rise higher. They mark the public heart
-from across the site and stay under the assumed 15 m limit.
+wing ridges are at 11.7 m and the dining pavilion's rooftop roof at 13.0 m.
+Only the two-tier roofs of the arrival pavilion (14.75 m) and the event hall
+(14.3 m) rise higher. They mark the public heart from across the site and
+stay under the assumed 15 m limit. All heights are above finished ground.
 
 ### Guest room module (45 m² gross)
 

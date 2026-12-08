@@ -11,6 +11,7 @@ from .symbols import block_name, layer_for
 
 ENCLOSED = {"enclosed", "circulation", "addition"}
 CUT_HEIGHT = 1.2
+FASCIA = 0.25          # fascia depth at the eaves, as built by sketchup/lib/primitives.rb
 M = 1000.0
 
 
@@ -639,7 +640,7 @@ def draw_roof(p: Pen, r):
         for c, e in (((x0, y0), a), ((x0, y1), a), ((x1, y0), b), ((x1, y1), b)):
             p.line(c, e, "A-ROOF")
         rise = min(w, d) / 2 * math.tan(math.radians(pitch))
-        p.text(f"{pitch}° CLAY TILE  RIDGE {fmt_level(z + rise / M)}", ((x0 + x1) / 2, (y0 + y1) / 2 - p.paper(2.5)),
+        p.text(f"{pitch}° CLAY TILE  RIDGE {fmt_level(z + FASCIA + rise / M)}", ((x0 + x1) / 2, (y0 + y1) / 2 - p.paper(2.5)),
                1.6)
         # fall arrows
         for (ax, ay), (dx, dy) in ((((x0 + x1) / 2, y0 + d * 0.15), (0, -1)), (((x0 + x1) / 2, y1 - d * 0.15), (0, 1))):
@@ -658,5 +659,5 @@ def draw_roof(p: Pen, r):
                      ((x0, y1), (x0 + d, y1 - d))):
             p.line(c, e, "A-ROOF")
         p.rect(x0 + d, y0 + d, x1 - d, y1 - d, "A-HIDDEN")
-        zc = r["z"] + r["inset"] * math.tan(math.radians(r["pitch"])) + r["clerestory"]
+        zc = r["z"] + FASCIA + r["inset"] * math.tan(math.radians(r["pitch"])) + r["clerestory"]
         hip(x0 + d - u, y0 + d - u, x1 - d + u, y1 - d + u, r["upper_pitch"], zc)
