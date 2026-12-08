@@ -16,7 +16,7 @@ Open it in SketchUp 2021 or newer (these versions share one file format) and pic
 3. Run the two lines below. Change the path to wherever you cloned the repository.
 
    ```ruby
-   load 'D:/projects/cocoverseN/sketchup/build_hotel.rb'
+   load '<path to repo>/sketchup/build_hotel.rb'
    Cocoversen::HotelBuilder.build
    ```
 
@@ -33,7 +33,7 @@ exports a PNG of every scene to `renders/`, saves `model/cocoversen_hotel.skp`
 and closes SketchUp:
 
 ```bat
-"D:\sketchup\SketchUp\SketchUp.exe" -RubyStartup "D:\projects\cocoverseN\sketchup\run_headless.rb"
+"C:\Program Files\SketchUp\SketchUp 2027\SketchUp\SketchUp.exe" -RubyStartup "<path to repo>\sketchup\run_headless.rb"
 ```
 
 This needs a signed-in, licensed SketchUp. If the Welcome window is waiting for
@@ -56,8 +56,9 @@ python tools/preview.py                 # renders/*.png preview images
   collinear or non-planar points. It also checks tags, scenes, component
   definitions and the 80 guest-room beds.
 - `skp_writer.py` writes the recorded geometry through `SketchUpAPI.dll` from
-  the local SketchUp install. Pass `--sdk` if SketchUp is not installed in
-  `D:\sketchup\SketchUp`. It then reopens the file and prints what it contains.
+  the local SketchUp install. It looks in `$SKETCHUP_SDK`, then the standard
+  `C:\Program Files\SketchUp\SketchUp 20xx\SketchUp` folders; pass `--sdk` to
+  point elsewhere. It then reopens the file and prints what it contains.
 - Ruby 3.4 matches the Ruby bundled with SketchUp 2027.
 
 ## Model organisation
