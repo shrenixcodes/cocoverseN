@@ -45,6 +45,7 @@ class Sheet:
         self.w = (self.x1 - self.x0) * scale + 2 * margin
         self.h = (self.y1 - self.y0) * scale + 2 * margin + 70
         self.items = []
+        self.overlays = []
 
     def X(self, x):
         return self.margin + (x - self.x0) * self.s
@@ -85,28 +86,37 @@ class Sheet:
 
     def north_and_scale(self):
         nx, ny = self.w - self.margin - 20, self.margin + 80
-        self.raw(f'<g transform="translate({nx},{ny})"><polygon points="0,-22 8,8 0,2 -8,8" fill="{INK}"/>'
-                 f'<text y="24" font-size="11" text-anchor="middle" fill="{INK}">N</text></g>')
+        self.overlays.append(
+            f'<g transform="translate({nx},{ny})"><polygon points="0,-22 8,8 0,2 -8,8" fill="{INK}"/>'
+            f'<text y="24" font-size="11" text-anchor="middle" fill="{INK}">N</text></g>')
         bar = 10 ** math.floor(math.log10(max(1.0, (self.x1 - self.x0) / 4)))
         n = 5 if bar * 5 * self.s < self.w / 3 else 2
         bx, by = self.margin, self.h - 22
         for i in range(n):
             fill = INK if i % 2 == 0 else PAPER
-            self.raw(f'<rect x="{bx + i * bar * self.s:.1f}" y="{by}" width="{bar * self.s:.1f}" height="6" '
-                     f'fill="{fill}" stroke="{INK}" stroke-width="0.6"/>')
-        self.raw(f'<text x="{bx}" y="{by - 4}" font-size="9" fill="{INK}">0</text>')
-        self.raw(f'<text x="{bx + n * bar * self.s:.1f}" y="{by - 4}" font-size="9" text-anchor="middle" '
-                 f'fill="{INK}">{n * bar:g} m</text>')
+            self.overlays.append(
+                f'<rect x="{bx + i * bar * self.s:.1f}" y="{by}" width="{bar * self.s:.1f}" height="6" '
+                f'fill="{fill}" stroke="{INK}" stroke-width="0.6"/>')
+        self.overlays.append(f'<text x="{bx}" y="{by - 4}" font-size="9" fill="{INK}">0</text>')
+        self.overlays.append(
+            f'<text x="{bx + n * bar * self.s:.1f}" y="{by - 4}" font-size="9" text-anchor="middle" '
+            f'fill="{INK}">{n * bar:g} m</text>')
 
     def save(self, name, legend=None):
+        fx, fy = self.margin, self.margin + 50
+        fw, fh = self.w - 2 * self.margin, (self.y1 - self.y0) * self.s
         head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w:.0f}" height="{self.h:.0f}" '
                 f'viewBox="0 0 {self.w:.0f} {self.h:.0f}" font-family="Helvetica, Arial, sans-serif">'
+                f'<defs><clipPath id="sheet-clip"><rect x="{fx:.1f}" y="{fy:.1f}" width="{fw:.1f}" '
+                f'height="{fh:.1f}"/></clipPath></defs>'
                 f'<rect width="100%" height="100%" fill="{PAPER}"/>'
                 f'<text x="{self.margin}" y="{self.margin + 6}" font-size="20" font-weight="bold" fill="{INK}">'
                 f'{escape(self.title)}</text>'
                 f'<text x="{self.margin}" y="{self.margin + 26}" font-size="11" fill="{INK}">'
                 f'{escape(self.subtitle)}</text>')
-        body = "\n".join(self.items)
+        body = f'<g clip-path="url(#sheet-clip)">' + "\n".join(self.items) + "</g>"
+        frame = f'<rect x="{fx:.1f}" y="{fy:.1f}" width="{fw:.1f}" height="{fh:.1f}" fill="none" stroke="{INK}" stroke-width="0.8"/>'
+        overlays = "\n".join(self.overlays)
         leg = ""
         if legend:
             lx, ly = self.w - self.margin - 210, self.h - 30 - 18 * len(legend)
@@ -117,7 +127,7 @@ class Sheet:
                 leg += f'<line x1="{lx}" y1="{y}" x2="{lx + 26}" y2="{y}" {style}/>' \
                        f'<text x="{lx + 34}" y="{y + 4}" font-size="10" fill="{INK}">{escape(label)}</text>'
         OUT.mkdir(exist_ok=True)
-        (OUT / name).write_text(head + body + leg + "</svg>", encoding="utf-8")
+        (OUT / name).write_text(head + body + frame + overlays + leg + "</svg>", encoding="utf-8")
         print("wrote", (OUT / name).relative_to(ROOT))
 
 
@@ -221,8 +231,9 @@ def roofs(sh, labels=True):
             ys = [v for p in b["plinths"] for v in (p[1], p[3])] or [r["rect"][1] for r in b["roofs"]]
             if b["id"] in ("porte",):
                 continue
+            has_pitched = any(r["type"] in ("hip", "tiered") for r in b["roofs"])
             sh.text(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2), b["name"].upper(), 8, weight="bold",
-                    fill="#ffffff" if b["roofs"] and b["roofs"][0]["type"] in ("hip", "tiered") else INK)
+                    fill="#ffffff" if has_pitched else INK)
 
 
 def master_plan():
@@ -261,8 +272,8 @@ def plan(name, title, window, level, scale, buildings=None, subtitle=""):
                         sh.rect(r["rect"], fill=COL["flat"], stroke=INK, sw=0.4)
             else:
                 for r in b["roofs"]:
-                    sh.rect(r["rect"], fill=COL["roof"] if r["type"] == "hip" else COL["flat"], stroke=INK, sw=0.5,
-                            extra='fill-opacity="0.45"')
+                    sh.rect(r["rect"], fill=COL["roof"] if r["type"] in ("hip", "tiered") else COL["flat"], stroke=INK,
+                            sw=0.5, extra='fill-opacity="0.45"')
     for r in rooms:
         fill = COL["room"] if r["kind"] in ENCLOSED else COL["open"]
         sh.rect(r["rect"], fill=fill)
@@ -283,10 +294,12 @@ def plan(name, title, window, level, scale, buildings=None, subtitle=""):
                 x0, y0, x1, y1 = s["rect"]
                 sh.rect(s["rect"], fill="#f3ecdf", stroke=INK, sw=0.5)
                 n = 11
+                down = s.get("dir", "N") == "S"
+                t0, t1 = (y0 + 1.4, y1) if down else (y0, y1 - 1.4)
                 for i in range(1, n):
-                    y = y0 + (y1 - 1.4 - y0) * i / n
+                    y = t0 + (t1 - t0) * i / n
                     sh.line((x0, y), (x1, y), "#8c7b66", 0.4)
-                sh.line(((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1 - 1.4), INK, 0.5)
+                sh.line(((x0 + x1) / 2, t0), ((x0 + x1) / 2, t1), INK, 0.5)
         for l in b["lifts"]:
             sh.rect(l["rect"], fill="#cfd3d6", stroke=INK, sw=0.5)
             x0, y0, x1, y1 = l["rect"]
@@ -362,7 +375,10 @@ def roof_plan():
     roofs(sh, labels=False)
     for b in LAYOUT["buildings"]:
         for p in b["parapets"]:
-            sh.rect(p["rect"], stroke=INK, sw=1.4)
+            if "rect" in p:
+                sh.rect(p["rect"], stroke=INK, sw=1.4)
+            else:
+                sh.polyline(p["points"], stroke=INK, sw=1.4)
         for r in b["roofs"]:
             if r["type"] in ("hip", "tiered"):
                 x0, y0, x1, y1 = r["rect"]
@@ -448,14 +464,15 @@ def roof_height(r, x, y):
         return None
     m = min(x - x0, x1 - x, y - y0, y1 - y)
     t = math.tan(math.radians(r["pitch"]))
+    fascia = 0.25
     if r["type"] != "tiered":
-        return r["z"] + m * t
-    h = r["z"] + min(m, r["inset"]) * t
+        return r["z"] + fascia + m * t
+    h = r["z"] + fascia + min(m, r["inset"]) * t
     ux0, uy0, ux1, uy1 = upper_rect(r)
     if ux0 <= x <= ux1 and uy0 <= y <= uy1:
-        zc = r["z"] + r["inset"] * t + r["clerestory"]
+        zc = r["z"] + fascia + r["inset"] * t + r["clerestory"]
         m2 = min(x - ux0, ux1 - x, y - uy0, uy1 - y)
-        h = max(h, zc + m2 * math.tan(math.radians(r["upper_pitch"])))
+        h = max(h, zc + fascia + m2 * math.tan(math.radians(r["upper_pitch"])))
     return h
 
 
@@ -464,7 +481,7 @@ def ridge_height(r):
     return roof_height(r, (x0 + x1) / 2, (y0 + y1) / 2)
 
 
-def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
+def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8), labels=()):
     """axis 'y': cut along the line x = c, looking west (horizontal = y)."""
     a0, a1 = span
     sc = 9.0
@@ -473,10 +490,8 @@ def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
     to_plan = (lambda u: (c, u)) if axis == "y" else (lambda u: (u, c))
     sh.rect((a0, -4, a1, 0), fill="#d8ccb2")
     sh.line((a0, 0), (a1, 0), INK, 1.4)
-
-    def inside(r, u):
-        x, y = to_plan(u)
-        return r[0] <= x <= r[2] and r[1] <= y <= r[3]
+    for z in levels:
+        sh.line((a0, z), (a1, z), "#b9ab94", 0.4, 'stroke-dasharray="4 4"')
 
     def span_of(r):
         return (r[1], r[3]) if axis == "y" else (r[0], r[2])
@@ -498,20 +513,35 @@ def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
         if hits(st["rect"]):
             s0, s1 = span_of(st["rect"])
             n = 8
-            pts = [(s0, 0)]
+            z0, z1 = st.get("z0", 0.0), st["z1"]
+            rising_right = st["dir"] in ("N", "E")
+            pts = [(s0, z0) if rising_right else (s1, z0)]
             for i in range(n):
-                u0 = s0 + (s1 - s0) * i / n if st["dir"] in ("N", "E") else s1 - (s1 - s0) * i / n
-                pts += [(u0, st["z1"] * (i + 1) / n)]
-            sh.polyline(pts, INK, 0.8)
+                u_a = s0 + (s1 - s0) * i / n if rising_right else s1 - (s1 - s0) * i / n
+                u_b = s0 + (s1 - s0) * (i + 1) / n if rising_right else s1 - (s1 - s0) * (i + 1) / n
+                zt = z0 + (z1 - z0) * (i + 1) / n
+                pts += [(u_a, zt), (u_b, zt)]
+            pts.append((s1, z0) if rising_right else (s0, z0))
+            sh.polygon(pts, "#d6c3a0", stroke=INK, sw=0.6)
+    for lw in LAYOUT["landscape"]["walls"]:
+        pts = lw["points"]
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            if axis == "y" and abs(ya - yb) < 1e-4 and min(xa, xb) <= c <= max(xa, xb):
+                sh.rect((ya - lw["t"] / 2, 0, ya + lw["t"] / 2, lw["h"]), fill="#c9b48e", stroke=INK, sw=0.5)
+            elif axis == "x" and abs(xa - xb) < 1e-4 and min(ya, yb) <= c <= max(ya, yb):
+                sh.rect((xa - lw["t"] / 2, 0, xa + lw["t"] / 2, lw["h"]), fill="#c9b48e", stroke=INK, sw=0.5)
     for t in LAYOUT["landscape"]["trees"]:
         x, y = t["x"], t["y"]
         dist = abs((x if axis == "y" else y) - c)
-        if dist < 6:
-            u = y if axis == "y" else x
-            h = {"palm": 9.5, "orchard": 3.5}.get(t["type"], 7.0)
-            sh.line((u, 0), (u, h - 2.5), "#6b5844", 1.2)
-            sh.circle((u, h - 1.5), 2.6 if t["type"] != "palm" else 1.6, "#9db57c", stroke="#56703c",
-                      extra='fill-opacity="0.6"')
+        u = y if axis == "y" else x
+        if dist < 6 and a0 <= u <= a1:
+            tz = t.get("z", 0.0)
+            h = {"palm": 9.5, "orchard": 3.5, "shrub": 1.2}.get(t["type"], 7.0)
+            if t["type"] != "shrub":
+                sh.line((u, tz), (u, tz + h - 2.5), "#6b5844", 1.2)
+            sh.circle((u, tz + h - (1.5 if t["type"] != "shrub" else 0.7)),
+                      2.6 if t["type"] not in ("palm", "shrub") else (1.6 if t["type"] == "palm" else 0.7),
+                      "#9db57c", stroke="#56703c", extra='fill-opacity="0.6"')
     for b in LAYOUT["buildings"]:
         for p in b["plinths"]:
             if hits(p):
@@ -521,6 +551,10 @@ def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
             if hits(s["rect"]):
                 s0, s1 = span_of(s["rect"])
                 sh.rect((s0, s["z"] - s["t"], s1, s["z"]), fill=INK)
+        for rl in b["railings"]:
+            if rl["axis"] == ("x" if axis == "y" else "y") and rl["a"] <= c <= rl["b"]:
+                u = rl["c"]
+                sh.rect((u - 0.03, rl["z"], u + 0.03, rl["z"] + rl["h"]), fill="#5a8fa3", stroke=INK, sw=0.4)
         for w in b["walls"]:
             if w["axis"] != ("x" if axis == "y" else "y"):
                 continue
@@ -542,15 +576,37 @@ def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
             if not hits(r["rect"]):
                 continue
             s0, s1 = span_of(r["rect"])
-            if r["type"] in ("hip", "tiered"):
+            if r["type"] == "hip":
                 us = [s0 + (s1 - s0) * i / 80 for i in range(81)]
-                pts = []
-                for u in us:
-                    x, y = to_plan(u)
-                    h = roof_height(r, x, y)
-                    pts.append((u, h if h is not None else r["z"]))
-                poly = [(s0, r["z"] - 0.25)] + pts + [(s1, r["z"] - 0.25)]
-                sh.polygon(poly, COL["roof"], stroke=INK, sw=0.8)
+                pts = [(u, roof_height(r, *to_plan(u)) or r["z"]) for u in us]
+                sh.polygon([(s0, r["z"])] + pts + [(s1, r["z"])], COL["roof"], stroke=INK, sw=0.8)
+            elif r["type"] == "tiered":
+                d = r["inset"]
+                t1 = math.tan(math.radians(r["pitch"]))
+                zi = r["z"] + 0.25 + d * t1
+                zc = zi + r["clerestory"]
+                # Lower skirt left and right
+                sh.polygon([(s0, r["z"]), (s0, r["z"] + 0.25), (s0 + d, zi), (s0 + d, r["z"])],
+                           COL["roof"], stroke=INK, sw=0.7)
+                sh.polygon([(s1 - d, r["z"]), (s1 - d, zi), (s1, r["z"] + 0.25), (s1, r["z"])],
+                           COL["roof"], stroke=INK, sw=0.7)
+                # Clerestory glazing band
+                sh.rect((s0 + d - 0.04, zi, s0 + d + 0.04, zc), fill="#8cc3d6", stroke=INK, sw=0.5)
+                sh.rect((s1 - d - 0.04, zi, s1 - d + 0.04, zc), fill="#8cc3d6", stroke=INK, sw=0.5)
+                # Upper vaulted hip roof
+                ur = upper_rect(r)
+                us0, us1 = span_of(ur)
+                us = [us0 + (us1 - us0) * i / 60 for i in range(61)]
+                t2 = math.tan(math.radians(r["upper_pitch"]))
+                outer = [(u, zc + 0.25 + min(u - us0, us1 - u,
+                                             (c - ur[0]) if axis == "y" else (c - ur[1]),
+                                             (ur[2] - c) if axis == "y" else (ur[3] - c)) * t2) for u in us]
+                inner_r = (s0 + d, ur[1], s1 - d, ur[3]) if axis == "y" else (ur[0], s0 + d, ur[2], s1 - d)
+                is0, is1 = s0 + d, s1 - d
+                imid = (is0 + is1) / 2
+                inner_ridge = zc + ((is1 - is0) / 2) * t2
+                sh.polygon([(us0, zc)] + outer + [(us1, zc), (is1, zc), (imid, inner_ridge), (is0, zc)],
+                           COL["roof"], stroke=INK, sw=0.8)
             else:
                 sh.rect((s0, r["z"], s1, r["z"] + r.get("t", 0.3)), fill="#9c9283", stroke=INK, sw=0.6)
         for bm in b["beams"]:
@@ -558,10 +614,17 @@ def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
                 s0, s1 = span_of(bm["rect"])
                 sh.rect((s0, bm["z"], s1, bm["z"] + bm["h"]), fill="#b9a27c", stroke=INK, sw=0.6)
         for p in b["parapets"]:
-            if hits(p["rect"]):
+            if "rect" in p and hits(p["rect"]):
                 s0, s1 = span_of(p["rect"])
                 for u in (s0, s1):
                     sh.rect((u - 0.15, p["z"], u + 0.15, p["z"] + p["h"]), fill=INK)
+            elif "points" in p:
+                pts = p["points"]
+                for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+                    if axis == "y" and abs(ya - yb) < 1e-4 and min(xa, xb) <= c <= max(xa, xb):
+                        sh.rect((ya - 0.125, p["z"], ya + 0.125, p["z"] + p["h"]), fill=INK)
+                    elif axis == "x" and abs(xa - xb) < 1e-4 and min(ya, yb) <= c <= max(ya, yb):
+                        sh.rect((xa - 0.125, p["z"], xa + 0.125, p["z"] + p["h"]), fill=INK)
         for col in b["columns"]:
             u = col["y"] if axis == "y" else col["x"]
             dist = abs((col["x"] if axis == "y" else col["y"]) - c)
@@ -581,8 +644,11 @@ def section(name, title, axis, c, span, zmax=16, levels=(0.6, 4.2, 7.8)):
             pts = [(u + r * math.cos(a), z + 3.35 + r * 1.1 * math.sin(a)) for a in
                    [math.pi * i / 16 for i in range(17)]]
             sh.polygon(pts, "#d9b57e", stroke=INK, sw=0.6)
+    for u_lbl, txt in labels:
+        sh.text((u_lbl, -1.6), txt, 8, weight="bold")
+    sh.overlays.append(f'<text x="{sh.X(a1) + 4:.1f}" y="{sh.Y(0):.1f}" font-size="8" fill="{INK}">±0.00</text>')
     for z in levels:
-        sh.text((a1 + 0.5, z), f"+{z:.2f}", 8, anchor="start")
+        sh.overlays.append(f'<text x="{sh.X(a1) + 4:.1f}" y="{sh.Y(z):.1f}" font-size="8" fill="{INK}">+{z:.2f}</text>')
     sh.save(name)
 
 
@@ -591,47 +657,84 @@ def elevation():
     sh = Sheet("South elevation (arrival front)", (-5, -2, 265, 16), sc,
                subtitle="Buildings drawn back to front; nearer volumes darker. Vertical scale = horizontal.")
     sh.line((-5, 0), (265, 0), INK, 1.4)
-    blds = sorted(LAYOUT["buildings"], key=lambda b: -min([p[1] for p in b["plinths"]] or
-                                                           [r["rect"][1] for r in b["roofs"]]))
-    ys = [min([p[1] for p in b["plinths"]] or [r["rect"][1] for r in b["roofs"]]) for b in blds]
-    ymin, ymax = min(ys), max(ys)
-    for b, y in zip(blds, ys):
+    ys_all = [min([p[1] for p in b["plinths"]] or [r["rect"][1] for r in b["roofs"]]) for b in LAYOUT["buildings"]]
+    ymin, ymax = min(ys_all), max(ys_all)
+
+    def tone(y):
         k = (y - ymin) / (ymax - ymin + 1e-9)
-        wall = f"rgb({int(232 - 40 * (1 - k))},{int(222 - 40 * (1 - k))},{int(200 - 40 * (1 - k))})"
-        roof = f"rgb({int(196 - 50 * (1 - k))},{int(106 - 40 * (1 - k))},{int(70 - 30 * (1 - k))})"
+        return (f"rgb({int(232 - 40 * (1 - k))},{int(222 - 40 * (1 - k))},{int(200 - 40 * (1 - k))})",
+                f"rgb({int(196 - 50 * (1 - k))},{int(106 - 40 * (1 - k))},{int(70 - 30 * (1 - k))})")
+
+    drawables = []
+    for b in LAYOUT["buildings"]:
         for p in b["plinths"]:
-            sh.rect((p[0], 0, p[2], b.get("plinth_h", 0.6)), fill="#b9a27c", stroke=INK, sw=0.5)
+            drawables.append((-p[1], 0, lambda p=p, b=b: sh.rect((p[0], 0, p[2], b.get("plinth_h", 0.6)),
+                                                                 fill="#b9a27c", stroke=INK, sw=0.5)))
         for w in b["walls"]:
             if w["axis"] != "x" or w["kind"] != "ext":
                 continue
-            sh.rect((w["a"], w["z"], w["b"], w["z"] + w["h"]), fill=wall, stroke=INK, sw=0.3)
-            for o in w["openings"]:
-                sh.rect((o["at"] - o["width"] / 2, w["z"] + o["sill"], o["at"] + o["width"] / 2, w["z"] + o["head"]),
-                        fill="#8fb3c2" if o["kind"] != "door" else "#7a5134", stroke=INK, sw=0.2)
+            wall_col, _ = tone(w["c"])
+            def draw_w(w=w, wall_col=wall_col):
+                sh.rect((w["a"], w["z"], w["b"], w["z"] + w["h"]), fill=wall_col, stroke=INK, sw=0.3)
+                for o in w["openings"]:
+                    sh.rect((o["at"] - o["width"] / 2, w["z"] + o["sill"], o["at"] + o["width"] / 2, w["z"] + o["head"]),
+                            fill="#8fb3c2" if o["kind"] != "door" else "#7a5134", stroke=INK, sw=0.2)
+            drawables.append((-w["c"], 1, draw_w))
         for c in b["columns"]:
-            sh.rect((c["x"] - c["size"] / 2, c["z"], c["x"] + c["size"] / 2, c["z"] + c["h"]), fill="#d6c3a0",
-                    stroke=INK, sw=0.3)
+            drawables.append((-c["y"], 2, lambda c=c: sh.rect(
+                (c["x"] - c["size"] / 2, c["z"], c["x"] + c["size"] / 2, c["z"] + c["h"]),
+                fill="#d6c3a0", stroke=INK, sw=0.3)))
+        for s in b["screens"]:
+            if s["axis"] == "x":
+                drawables.append((-s["c"], 2, lambda s=s: sh.rect(
+                    (s["a"], s["z"], s["b"], s["z"] + s["h"]), fill="#d9c39b", stroke="#7a5d34", sw=0.4)))
         for bm in b["beams"]:
-            sh.rect((bm["rect"][0], bm["z"], bm["rect"][2], bm["z"] + bm["h"]), fill="#b9a27c", stroke=INK, sw=0.4)
+            drawables.append((-bm["rect"][1], 3, lambda bm=bm: sh.rect(
+                (bm["rect"][0], bm["z"], bm["rect"][2], bm["z"] + bm["h"]),
+                fill="#b9a27c", stroke=INK, sw=0.4)))
         for r in b["roofs"]:
             x0, y0, x1, y1 = r["rect"]
-            if r["type"] in ("hip", "tiered"):
+            _, roof_col = tone(y0)
+            if r["type"] == "hip":
                 ym = (y0 + y1) / 2
                 pts = [(x, roof_height(r, x, ym)) for x in [x0 + (x1 - x0) * i / 80 for i in range(81)]]
-                sh.polygon([(x0, r["z"] - 0.25)] + pts + [(x1, r["z"] - 0.25)], roof, stroke=INK, sw=0.6)
+                drawables.append((-y0, 4, lambda x0=x0, x1=x1, r=r, pts=pts, roof_col=roof_col: sh.polygon(
+                    [(x0, r["z"])] + pts + [(x1, r["z"])], roof_col, stroke=INK, sw=0.6)))
+            elif r["type"] == "tiered":
+                def draw_tiered(r=r, x0=x0, x1=x1, roof_col=roof_col):
+                    d = r["inset"]
+                    t1 = math.tan(math.radians(r["pitch"]))
+                    zi = r["z"] + 0.25 + d * t1
+                    zc = zi + r["clerestory"]
+                    sh.polygon([(x0, r["z"]), (x0, r["z"] + 0.25), (x0 + d, zi),
+                                (x1 - d, zi), (x1, r["z"] + 0.25), (x1, r["z"])],
+                               roof_col, stroke=INK, sw=0.6)
+                    sh.rect((x0 + d, zi, x1 - d, zc), fill="#8cc3d6", stroke=INK, sw=0.4)
+                    ux0, uy0, ux1, uy1 = upper_rect(r)
+                    ym = (uy0 + uy1) / 2
+                    pts = [(x, roof_height(r, x, ym)) for x in [ux0 + (ux1 - ux0) * i / 40 for i in range(41)]]
+                    sh.polygon([(ux0, zc)] + pts + [(ux1, zc)], roof_col, stroke=INK, sw=0.6)
+                drawables.append((-y0, 4, draw_tiered))
             else:
-                sh.rect((x0, r["z"], x1, r["z"] + r.get("t", 0.3)), fill="#9c9283", stroke=INK, sw=0.4)
+                drawables.append((-y0, 4, lambda x0=x0, x1=x1, r=r: sh.rect(
+                    (x0, r["z"], x1, r["z"] + r.get("t", 0.3)), fill="#9c9283", stroke=INK, sw=0.4)))
     for ch in LAYOUT["landscape"]["chhatris"]:
-        s = ch["size"] / 2
-        z = ch["z"] + ch.get("plinth", 0)
-        sh.rect((ch["x"] - s, z, ch["x"] + s, z + 3.0), fill="#d6c3a0", stroke=INK, sw=0.4)
-        r = ch["size"] * 0.36
-        pts = [(ch["x"] + r * math.cos(a), z + 3.35 + r * 1.1 * math.sin(a)) for a in
-               [math.pi * i / 16 for i in range(17)]]
-        sh.polygon(pts, "#d9b57e", stroke=INK, sw=0.5)
-    sh.rect((0, 0, 116, 2.4), fill="#c9b48e", stroke=INK, sw=0.6)
-    sh.rect((144, 0, 260, 2.4), fill="#c9b48e", stroke=INK, sw=0.6)
-    sh.text((60, 1.0), "BOUNDARY WALL", 8, weight="bold")
+        def draw_ch(ch=ch):
+            s = ch["size"] / 2
+            z = ch["z"] + ch.get("plinth", 0)
+            sh.rect((ch["x"] - s, z, ch["x"] + s, z + 3.0), fill="#d6c3a0", stroke=INK, sw=0.4)
+            r = ch["size"] * 0.36
+            pts = [(ch["x"] + r * math.cos(a), z + 3.35 + r * 1.1 * math.sin(a)) for a in
+                   [math.pi * i / 16 for i in range(17)]]
+            sh.polygon(pts, "#d9b57e", stroke=INK, sw=0.5)
+        drawables.append((-ch["y"], 5, draw_ch))
+
+    for _, _, fn in sorted(drawables, key=lambda item: (item[0], item[1])):
+        fn()
+    sh.rect((0, 0, 23, 2.4), fill="#c9b48e", stroke=INK, sw=0.6)
+    sh.rect((29, 0, 117, 2.4), fill="#c9b48e", stroke=INK, sw=0.6)
+    sh.rect((143, 0, 260, 2.4), fill="#c9b48e", stroke=INK, sw=0.6)
+    sh.text((73, 1.0), "BOUNDARY WALL", 8, weight="bold")
     sh.save("10-south-elevation.svg")
 
 
@@ -649,8 +752,11 @@ def main():
     roof_plan()
     zoning()
     circulation()
-    section("08-section-a-a.svg", "Section A–A · main axis", "y", 130.0, (-2, 178), levels=(0.6, 6.6))
-    section("09-section-b-b.svg", "Section B–B · guest court C3", "y", 190.0, (134, 192))
+    section("08-section-a-a.svg", "Section A–A · main axis", "y", 130.0, (-2, 178), levels=(0.6, 6.6),
+            labels=((6, "GATEWAY"), (65, "PORTE-COCHÈRE"), (84, "ARRIVAL PAVILION"),
+                    (112, "WATER COURT"), (154, "POOL TERRACE")))
+    section("09-section-b-b.svg", "Section B–B · guest court C3", "y", 190.0, (134, 192),
+            labels=((147.7, "SOUTH WING"), (162.4, "CHAR BAGH COURT"), (177.1, "NORTH WING")))
     elevation()
 
 
