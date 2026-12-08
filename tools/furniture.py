@@ -120,8 +120,8 @@ def fit_room(room):
         place(items, rect, front, mid, 1.1, "bed_king")
         place(items, rect, front, mid - 1.35, 0.25, "nightstand")
         place(items, rect, front, mid + 1.35, 0.25, "nightstand")
-        place(items, rect, front, 0.7, depth - 1.0, "lounge_chair", rot=-30)
-        place(items, rect, front, 1.5, depth - 0.6, "side_table")
+        place(items, rect, front, 0.9, depth - 1.1, "lounge_chair", rot=-25)
+        place(items, rect, front, 1.75, depth - 0.75, "side_table")
         place(items, rect, front, width - 0.35, 3.0, "desk", rot=90)
     elif fit == "guest_bath":
         place(items, rect, front, 0.4, 0.4, "wc")
@@ -135,11 +135,16 @@ def fit_room(room):
         place(items, rect, front, width / 2, depth / 2, "daybed")
     elif fit in ("dining", "dining_fine", "staff_dining", "terrace_dining"):
         cell = {"dining": 2.9, "dining_fine": 3.3, "staff_dining": 2.6, "terrace_dining": 3.4}[fit]
-        for cx, cy in grid(rect, cell, cell, margin=1.0):
+        pts = grid(rect, cell, cell, margin=1.0)
+        for cx, cy in pts:
             items.append({"name": "table4", "x": round(cx, 3), "y": round(cy, 3), "z": 0.0, "rot": 0})
         if fit == "terrace_dining":
-            for cx, cy in grid(rect, cell * 2, cell * 2, margin=2.0):
-                items.append({"name": "umbrella", "x": round(cx + cell / 2, 3), "y": round(cy, 3), "z": 0.0, "rot": 0})
+            xs = sorted({p[0] for p in pts})
+            ys = sorted({p[1] for p in pts})
+            for i in range(0, len(xs) - 1, 2):
+                for j in range(0, len(ys) - 1, 2):
+                    items.append({"name": "umbrella", "x": round((xs[i] + xs[i + 1]) / 2, 3),
+                                  "y": round((ys[j] + ys[j + 1]) / 2, 3), "z": 0.0, "rot": 0})
     elif fit == "cafe":
         for cx, cy in grid(rect, 2.2, 2.6, margin=0.9):
             items.append({"name": "table2", "x": round(cx, 3), "y": round(cy, 3), "z": 0.0, "rot": 90})

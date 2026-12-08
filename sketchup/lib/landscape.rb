@@ -6,7 +6,7 @@ module Cocoversen
     extend Primitives
 
     # Surface heights keep coplanar faces apart.
-    Z = { ground: 0.0, fire: 0.012, road: 0.02, paving: 0.03, path: 0.04, lawn: 0.05, line: 0.045 }.freeze
+    Z = { ground: 0.0, fire: 0.012, road: 0.02, paving: 0.03, svc_path: 0.036, path: 0.04, lawn: 0.05, line: 0.045 }.freeze
 
     def self.pergola(ents, p, mats, tag)
       g = ents.add_group
@@ -56,7 +56,7 @@ module Cocoversen
       end
       layer_group(e, 'Service road & yard', 'Service areas') do |g|
         l['roads'].select { |r| r['service'] }.each { |r| flat(g, r['rect'], Z[:road], @m['concrete']) }
-        l['service_paths'].each { |p| path_rects(p).each { |r| flat(g, r, Z[:path], @m['concrete']) } }
+        l['service_paths'].each { |p| path_rects(p).each { |r| flat(g, r, Z[:svc_path], @m['concrete']) } }
       end
       layer_group(e, 'Fire tender loop', 'Circulation') do |g|
         l['fire_lanes'].each { |p| path_rects(p).each { |r| flat(g, r, Z[:fire], @m['grasscrete']) } }
@@ -212,14 +212,32 @@ module Cocoversen
     def water(ents, w)
       x0, y0, x1, y1 = w['rect']
       base = (w['z'] || 0.0).to_f
-      coping = w['kind'] == 'channel' ? 0.12 : 0.3
-      top = w['kind'] == 'channel' ? 0.18 : 0.12
+      channel = %w[channel channel_basin].include?(w['kind'])
+      coping = channel ? 0.12 : 0.3
+      top = channel ? 0.18 : 0.12
       mat = %w[pool infinity_trough].include?(w['kind']) ? @m['water_pool'] : @m['water']
       st = @m['sandstone']
-      box(ents, x0 - coping, y0 - coping, base, x1 + coping, y0, base + top, st)
-      box(ents, x0 - coping, y1, base, x1 + coping, y1 + coping, base + top, st)
-      box(ents, x0 - coping, y0, base, x0, y1, base + top, st)
-      box(ents, x1, y0, base, x1 + coping, y1, base + top, st)
+      if w['kind'] == 'channel_basin'
+        xm = (x0 + x1) / 2.0
+        ym = (y0 + y1) / 2.0
+        gap = 0.35
+        [[x0 - coping, xm - gap], [xm + gap, x1 + coping]].each do |xa, xb|
+          box(ents, xa, y0 - coping, base, xb, y0, base + top, st)
+          box(ents, xa, y1, base, xb, y1 + coping, base + top, st)
+        end
+        [[y0, ym - gap], [ym + gap, y1]].each do |ya, yb|
+          box(ents, x0 - coping, ya, base, x0, yb, base + top, st)
+          box(ents, x1, ya, base, x1 + coping, yb, base + top, st)
+        end
+      else
+        open = w['open'] || []
+        box(ents, x0 - (open.include?('W') ? 0 : coping), y0 - coping, base,
+            x1 + (open.include?('E') ? 0 : coping), y0, base + top, st) unless open.include?('S')
+        box(ents, x0 - (open.include?('W') ? 0 : coping), y1, base,
+            x1 + (open.include?('E') ? 0 : coping), y1 + coping, base + top, st) unless open.include?('N')
+        box(ents, x0 - coping, y0, base, x0, y1, base + top, st) unless open.include?('W')
+        box(ents, x1, y0, base, x1 + coping, y1, base + top, st) unless open.include?('E')
+      end
       flat(ents, w['rect'], base + top - 0.05, mat)
     end
 

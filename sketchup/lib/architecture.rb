@@ -192,14 +192,25 @@ module Cocoversen
         end
       end
       b['parapets'].each do |p|
-        x0, y0, x1, y1 = p['rect']
         z0 = p['z']
         z1 = z0 + p['h']
         pe = g.entities
-        box(pe, x0 - 0.15, y0 - 0.15, z0, x1 + 0.15, y0 + 0.1, z1, @m['plaster'])
-        box(pe, x0 - 0.15, y1 - 0.1, z0, x1 + 0.15, y1 + 0.15, z1, @m['plaster'])
-        box(pe, x0 - 0.15, y0 + 0.1, z0, x0 + 0.1, y1 - 0.1, z1, @m['plaster'])
-        box(pe, x1 - 0.1, y0 + 0.1, z0, x1 + 0.15, y1 - 0.1, z1, @m['plaster'])
+        pmat = @m[p['material']] || @m['plaster']
+        if p['rect']
+          x0, y0, x1, y1 = p['rect']
+          box(pe, x0 - 0.15, y0 - 0.15, z0, x1 + 0.15, y0 + 0.1, z1, pmat)
+          box(pe, x0 - 0.15, y1 - 0.1, z0, x1 + 0.15, y1 + 0.15, z1, pmat)
+          box(pe, x0 - 0.15, y0 + 0.1, z0, x0 + 0.1, y1 - 0.1, z1, pmat)
+          box(pe, x1 - 0.1, y0 + 0.1, z0, x1 + 0.15, y1 - 0.1, z1, pmat)
+        else
+          p['points'].each_cons(2) do |(xa, ya), (xb, yb)|
+            if (ya - yb).abs < 1e-6
+              box(pe, [xa, xb].min - 0.125, ya - 0.125, z0, [xa, xb].max + 0.125, ya + 0.125, z1, pmat)
+            else
+              box(pe, xa - 0.125, [ya, yb].min - 0.125, z0, xa + 0.125, [ya, yb].max + 0.125, z1, pmat)
+            end
+          end
+        end
       end
     end
 
