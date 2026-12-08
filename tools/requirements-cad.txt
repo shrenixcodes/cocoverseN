@@ -1,0 +1,6 @@
+# Packages for tools/drawing_set.py (DXF/DWG/PDF working drawings).
+# The DWG export also needs the free ODA File Converter:
+# https://www.opendesign.com/guestfiles/oda_file_converter
+ezdxf>=1.4
+shapely>=2.0
+pymupdf>=1.25
