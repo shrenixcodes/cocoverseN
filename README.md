@@ -15,7 +15,7 @@ block.
 | [`docs/02-design-concept.md`](docs/02-design-concept.md) | Concept, zoning, building configuration, materials, landscape, climate, circulation |
 | [`docs/03-area-statement.md`](docs/03-area-statement.md) | Required vs proposed areas (generated) |
 | [`docs/04-sketchup-model.md`](docs/04-sketchup-model.md) | How to open or rebuild the model, tags, components, scenes |
-| [`model/cocoversen_hotel.skp`](model/cocoversen_hotel.skp) | Editable SketchUp model with 15 tags, 78 component definitions and 16 scenes |
+| [`model/cocoversen_hotel.skp`](model/cocoversen_hotel.skp) | Editable SketchUp model with 15 tags, 81 component definitions and 16 scenes |
 | [`sketchup/`](sketchup) | SketchUp Ruby builder that creates the whole model, plus an offline test harness |
 | [`drawings/`](drawings) | Master plan, floor plans, roof plan, zoning and circulation diagrams, sections, elevation (SVG) |
 | [`renders/`](renders) | Preview images of every scene, generated from the model geometry |
