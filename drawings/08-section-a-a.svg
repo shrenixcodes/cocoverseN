@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="330" viewBox="0 0 1700 330" font-family="Helvetica, Arial, sans-serif"><rect width="100%" height="100%" fill="#fbf8f1"/><text x="40" y="46" font-size="20" font-weight="bold" fill="#3b3127">Section A–A · main axis</text><text x="40" y="66" font-size="11" fill="#3b3127">Cut along x = 130 m · ground at ±0.00, plinths +0.60</text><rect x="40.0" y="234.0" width="1620.0" height="36.0" fill="#d8ccb2" stroke="none" stroke-width="0.6" />
+<line x1="40.0" y1="234.0" x2="1660.0" y2="234.0" stroke="#3b3127" stroke-width="1.4" />
+<rect x="940.0" y="233.1" width="252.0" height="4.5" fill="#8cc3d6" stroke="#3b3127" stroke-width="0.6" />
+<rect x="1390.0" y="233.1" width="108.0" height="13.5" fill="#8cc3d6" stroke="#3b3127" stroke-width="0.6" />
+<rect x="1500.7" y="233.1" width="10.8" height="3.6" fill="#8cc3d6" stroke="#3b3127" stroke-width="0.6" />
+<line x1="1808.5" y1="234.0" x2="1808.5" y2="193.5" stroke="#6b5844" stroke-width="1.2" />
+<circle cx="1808.5" cy="184.5" r="23.4" fill="#9db57c" stroke="#56703c" stroke-width="0.6" fill-opacity="0.6"/>
+<rect x="719.5" y="228.6" width="193.5" height="5.4" fill="#b9a27c" stroke="#3b3127" stroke-width="0.8" />
+<rect x="740.6" y="174.6" width="2.7" height="54.0" fill="#3b3127" stroke="none" stroke-width="0.6" />
+<rect x="889.1" y="174.6" width="2.7" height="54.0" fill="#3b3127" stroke="none" stroke-width="0.6" />
+<polygon points="714.1,176.9 714.1,174.6 719.2,172.2 724.3,169.8 729.4,167.5 734.5,165.1 739.6,162.7 744.7,160.3 749.9,157.9 755.0,155.5 760.1,153.2 765.2,150.8 770.3,148.4 775.4,146.0 780.5,143.6 785.6,141.3 790.7,138.9 795.8,136.5 800.9,134.1 806.0,131.7 811.1,129.3 816.2,127.0 821.4,129.3 826.5,131.7 831.6,134.1 836.7,136.5 841.8,138.9 846.9,141.3 852.0,143.6 857.1,146.0 862.2,148.4 867.3,150.8 872.4,153.2 877.5,155.5 882.6,157.9 887.8,160.3 892.9,162.7 898.0,165.1 903.1,167.5 908.2,169.8 913.3,172.2 918.4,174.6 918.4,176.9" fill="#c46a46" stroke="#3b3127" stroke-width="0.8" />
+<rect x="717.5" y="174.6" width="4.0" height="54.0" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
+<rect x="911.0" y="174.6" width="4.0" height="54.0" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
+<rect x="571.0" y="184.5" width="148.5" height="4.5" fill="#9c9283" stroke="#3b3127" stroke-width="0.6" />
+<rect x="711.4" y="189.0" width="5.4" height="45.0" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
+<rect x="99.4" y="174.6" width="25.2" height="9.0" fill="#b9a27c" stroke="#3b3127" stroke-width="0.6" />
+<rect x="98.5" y="151.2" width="2.7" height="23.4" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
+<rect x="122.8" y="151.2" width="2.7" height="23.4" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
+<rect x="95.8" y="147.6" width="32.4" height="3.6" fill="#b9a27c" stroke="#3b3127" stroke-width="0.4" />
+<polygon points="121.7,144.4 121.5,142.4 121.0,140.4 120.1,138.5 118.9,136.9 117.4,135.6 115.7,134.6 113.9,134.0 112.0,133.8 110.1,134.0 108.3,134.6 106.6,135.6 105.1,136.9 103.9,138.5 103.0,140.4 102.5,142.4 102.3,144.4" fill="#d9b57e" stroke="#3b3127" stroke-width="0.6" />
+<rect x="1199.2" y="206.6" width="2.7" height="23.4" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
+<rect x="1236.1" y="206.6" width="2.7" height="23.4" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
+<rect x="1196.5" y="202.9" width="45.0" height="3.6" fill="#b9a27c" stroke="#3b3127" stroke-width="0.4" />
+<polygon points="1233.3,199.8 1233.0,196.7 1232.2,193.8 1230.9,191.1 1229.1,188.7 1226.9,186.8 1224.5,185.3 1221.8,184.4 1219.0,184.1 1216.2,184.4 1213.5,185.3 1211.1,186.8 1208.9,188.7 1207.1,191.1 1205.8,193.8 1205.0,196.7 1204.7,199.8" fill="#d9b57e" stroke="#3b3127" stroke-width="0.6" />
+<text x="1664.5" y="228.6" font-size="8" text-anchor="start" font-weight="normal" fill="#3b3127">+0.60</text>
+<text x="1664.5" y="174.6" font-size="8" text-anchor="start" font-weight="normal" fill="#3b3127">+6.60</text></svg>
