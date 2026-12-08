@@ -80,10 +80,12 @@ module Cocoversen
       ext = ext_walls.empty? ? nil : group(e, 'External walls', 'External walls')
       int = int_walls.empty? ? nil : group(e, 'Internal walls', 'Internal walls')
       ops = has_ops ? group(e, 'Doors & windows', 'Doors & windows') : nil
+      has_l1 = lvl == 'L0' && b['levels'].key?('L1')
       walls.each do |w|
         target = w['kind'] == 'ext' ? ext.entities : int.entities
         mat = w['kind'] == 'ext' ? @m['plaster'] : @m['plaster_int']
-        build_wall(target, ops&.entities, w, mat)
+        ww = has_l1 ? w.merge('h' => w['h'] - 0.04) : w
+        build_wall(target, ops&.entities, ww, mat)
       end
 
       rails = b['railings'].select { |r| (r['z'] - b['levels'][lvl]['z']).abs < 0.01 }

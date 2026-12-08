@@ -272,17 +272,17 @@ def arrival_pavilion(p):
     p.link("lobby.reception", "lobby.staff", "door")
 
     # Porte-cochere over the drop-off lane.
-    pc = p.building("porte", "Porte-cochere", "public", {"L0": {"z": 0.0, "h": 5.0}}, eave=5.0,
+    pc = p.building("porte", "Porte-cochere", "public", {"L0": {"z": 0.0, "h": 5.4}}, eave=5.4,
                     plinths=[], columns_from_open=False)
-    pc["roofs"].append({"type": "flat", "rect": [117, 57, 143, 73.5], "z": 5.0, "t": 0.45, "material": "teak"})
-    pc["parapets"].append({"rect": [117, 57, 143, 73.5], "z": 5.0, "h": 0.55, "material": "sandstone"})
+    pc["roofs"].append({"type": "flat", "rect": [117, 57, 143, 73.5], "z": 5.4, "t": 0.45, "material": "teak"})
+    pc["parapets"].append({"rect": [117, 57, 143, 73.5], "z": 5.4, "h": 0.55, "material": "sandstone"})
     for x in (118.5, 124.5, 135.5, 141.5):
         for y in (57.6, 72.9):
-            pc["columns"].append({"x": x, "y": y, "z": 0.0, "h": 5.0, "size": 0.55})
+            pc["columns"].append({"x": x, "y": y, "z": 0.0, "h": 5.4, "size": 0.55})
     for x in (118.5, 124.5, 135.5, 141.5):
-        pc["beams"].append({"rect": [x - 0.15, 57.3, x + 0.15, 73.2], "z": 4.65, "h": 0.35, "material": "teak"})
+        pc["beams"].append({"rect": [x - 0.15, 57.3, x + 0.15, 73.2], "z": 5.05, "h": 0.35, "material": "teak"})
     for y in (57.6, 65.25, 72.9):
-        pc["beams"].append({"rect": [118.2, y - 0.15, 141.8, y + 0.15], "z": 4.65, "h": 0.35, "material": "teak"})
+        pc["beams"].append({"rect": [118.2, y - 0.15, 141.8, y + 0.15], "z": 5.05, "h": 0.35, "material": "teak"})
     p.landscape["steps"].append({"rect": [122, 72.3, 138, 73.5], "z0": 0.0, "z1": PLINTH, "dir": "N"})
     p.landscape["ramps"].append({"rect": [141.2, 66.3, 142.8, 73.5], "z0": 0.0, "z1": PLINTH, "dir": "N"})
 

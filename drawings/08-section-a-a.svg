@@ -21,12 +21,12 @@
 <polygon points="743.8,145.4 743.8,143.1 746.2,141.7 748.6,140.3 751.0,138.9 753.5,137.5 755.9,136.1 758.3,134.7 760.7,133.4 763.1,132.0 765.5,130.6 768.0,129.2 770.4,127.8 772.8,126.4 775.2,125.0 777.6,123.6 780.0,122.2 782.4,120.8 784.9,119.4 787.3,118.0 789.7,116.6 792.1,115.2 794.5,113.8 796.9,112.4 799.3,111.0 801.8,109.7 804.2,108.3 806.6,106.9 809.0,105.5 811.4,104.1 813.8,102.7 816.2,101.3 818.7,102.7 821.1,104.1 823.5,105.5 825.9,106.9 828.3,108.3 830.7,109.7 833.2,111.0 835.6,112.4 838.0,113.8 840.4,115.2 842.8,116.6 845.2,118.0 847.6,119.4 850.1,120.8 852.5,122.2 854.9,123.6 857.3,125.0 859.7,126.4 862.1,127.8 864.5,129.2 867.0,130.6 869.4,132.0 871.8,133.4 874.2,134.7 876.6,136.1 879.0,137.5 881.5,138.9 883.9,140.3 886.3,141.7 888.7,143.1 888.7,145.4 877.9,145.4 816.2,109.8 754.6,145.4" fill="#c46a46" stroke="#3b3127" stroke-width="0.8" />
 <rect x="717.5" y="174.6" width="4.0" height="54.0" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
 <rect x="911.0" y="174.6" width="4.0" height="54.0" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
-<rect x="571.0" y="184.9" width="148.5" height="4.1" fill="#9c9283" stroke="#3b3127" stroke-width="0.6" />
-<rect x="575.1" y="189.0" width="2.7" height="3.1" fill="#b9a27c" stroke="#3b3127" stroke-width="0.6" />
-<rect x="643.9" y="189.0" width="2.7" height="3.1" fill="#b9a27c" stroke="#3b3127" stroke-width="0.6" />
-<rect x="712.8" y="189.0" width="2.7" height="3.1" fill="#b9a27c" stroke="#3b3127" stroke-width="0.6" />
-<rect x="569.6" y="184.1" width="2.7" height="4.9" fill="#3b3127" stroke="none" stroke-width="0.6" />
-<rect x="718.1" y="184.1" width="2.7" height="4.9" fill="#3b3127" stroke="none" stroke-width="0.6" />
+<rect x="571.0" y="181.3" width="148.5" height="4.1" fill="#9c9283" stroke="#3b3127" stroke-width="0.6" />
+<rect x="575.1" y="185.4" width="2.7" height="3.1" fill="#b9a27c" stroke="#3b3127" stroke-width="0.6" />
+<rect x="643.9" y="185.4" width="2.7" height="3.1" fill="#b9a27c" stroke="#3b3127" stroke-width="0.6" />
+<rect x="712.8" y="185.4" width="2.7" height="3.1" fill="#b9a27c" stroke="#3b3127" stroke-width="0.6" />
+<rect x="569.6" y="180.4" width="2.7" height="4.9" fill="#3b3127" stroke="none" stroke-width="0.6" />
+<rect x="718.1" y="180.4" width="2.7" height="4.9" fill="#3b3127" stroke="none" stroke-width="0.6" />
 <rect x="99.4" y="174.6" width="25.2" height="9.0" fill="#b9a27c" stroke="#3b3127" stroke-width="0.6" />
 <rect x="98.5" y="151.2" width="2.7" height="23.4" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
 <rect x="122.8" y="151.2" width="2.7" height="23.4" fill="#d6c3a0" stroke="#3b3127" stroke-width="0.4" />
