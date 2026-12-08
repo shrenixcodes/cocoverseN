@@ -127,12 +127,17 @@ def fit_room(room):
         place(items, rect, front, 0.9, depth - 1.1, "lounge_chair", rot=-25)
         place(items, rect, front, 1.75, depth - 0.75, "side_table")
         place(items, rect, front, width - 0.35, 3.0, "desk", rot=90)
-    elif fit == "guest_bath":
-        place(items, rect, front, 0.4, 0.4, "wc")
-        place(items, rect, front, 1.5, 0.3, "vanity")
-        place(items, rect, front, width - 0.6, depth / 2, "shower")
-    elif fit == "guest_entry":
-        place(items, rect, front, width / 2, 0.3, "wardrobe")
+    elif fit in ("guest_bath_l", "guest_bath_r"):
+        # The door from the entry is on the u = width side (_r) or the u = 0 side (_l):
+        # the shower goes to the far end, the WC on the back wall, the vanity on the bedroom wall.
+        flip = (lambda u: width - u) if fit == "guest_bath_l" else (lambda u: u)
+        place(items, rect, front, flip(0.6), depth / 2, "shower")
+        place(items, rect, front, flip(1.4), 0.35, "wc")
+        place(items, rect, front, flip(1.9), depth - 0.3, "vanity", rot=180)
+    elif fit == "guest_entry_l":
+        place(items, rect, front, 0.3, 1.3, "wardrobe", rot=-90)
+    elif fit == "guest_entry_r":
+        place(items, rect, front, width - 0.3, 1.3, "wardrobe", rot=90)
     elif fit == "balcony":
         place(items, rect, front, width / 2, depth / 2, "bistro_set", rot=90)
     elif fit == "garden":
@@ -185,7 +190,7 @@ def fit_room(room):
             while v > 2.4:
                 place(items, rect, front, width - 0.2, v, "urinal", rot=90)
                 v -= 0.8
-        place(items, rect, front, 0.3, 0.3 + 0.75, "basin_pair", rot=-90)
+        place(items, rect, front, 0.3, 1.8, "basin_pair", rot=-90)
     elif fit in ("wc_ladies", "wc_gents"):
         # Cubicles against the far wall, urinals beside them in the Gents, basins near the door.
         u = width
@@ -200,10 +205,7 @@ def fit_room(room):
             free = u - 1.1 * n_wc - 0.3
             for k in range(int(free // 0.8)):
                 place(items, rect, front, 0.5 + 0.8 * k, depth - 0.2, "urinal", rot=180)
-        if depth - 1.6 - 1.2 >= 1.5:
-            place(items, rect, front, 0.3, 0.3 + 0.75, "basin_pair", rot=-90)
-        else:
-            place(items, rect, front, width / 2, 0.3, "basin_pair")
+        place(items, rect, front, width - 0.9, 0.3, "basin_pair")
     elif fit == "kitchen":
         narrow = width < 6.0
         place(items, rect, front, width - (0.95 if narrow else 1.3), depth - 0.35, "kitchen_sink", rot=180)

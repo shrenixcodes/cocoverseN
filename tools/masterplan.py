@@ -58,8 +58,8 @@ class Plan:
                            "programme": programme, "fit": fit, "front": front,
                            "facade": facade or {}})
 
-    def link(self, a, b, kind="door", at=None, width=None):
-        self.links.append({"a": a, "b": b, "kind": kind, "at": at, "width": width})
+    def link(self, a, b, kind="door", at=None, width=None, into=None):
+        self.links.append({"a": a, "b": b, "kind": kind, "at": at, "width": width, "into": into})
 
     def door(self, rid, side, at, width=1.2, kind="door", sill=0.0, head=None):
         self.doors.append({"room": rid, "side": side, "at": at, "width": width, "kind": kind,
@@ -152,9 +152,13 @@ def compute_walls(plan):
                                 wall["openings"].append({"at": at, "width": link["width"] or 3.0,
                                                          "sill": 1.05, "head": 2.4, "kind": "pass"})
                             else:
+                                if link.get("into"):
+                                    swing = -1 if link["into"] == lo else 1
+                                else:
+                                    swing = -1 if area(enclosed[lo]) <= area(enclosed[hi]) else 1
                                 wall["openings"].append({"at": at, "width": link["width"] or 1.0,
                                                          "sill": 0.0, "head": 2.4 if h < 4 else 2.7,
-                                                         "kind": "door"})
+                                                         "kind": "door", "swing": swing})
                 else:
                     rid = lo or hi
                     room = rooms_by_id[rid]
@@ -171,6 +175,10 @@ def compute_walls(plan):
                             openings.append({"at": d["at"], "width": d["width"], "sill": d.get("sill", 0.0),
                                              "head": d.get("head") or (2.7 if d["kind"] != "shutter" else 3.6),
                                              "kind": d["kind"]})
+                    inward = {"N": -1, "S": 1, "E": -1, "W": 1}[face]
+                    for o in openings:
+                        if o["kind"] in ("door", "glazed_door"):
+                            o["swing"] = inward
                     wall.update(kind="ext", t=WALL_EXT, face=face, room=rid, openings=openings)
                 wall["openings"].sort(key=lambda o: o["at"])
                 b["walls"].append(wall)
@@ -232,6 +240,15 @@ def compute_open_edges(plan):
 # The design
 # ---------------------------------------------------------------------------------
 
+def door_near_start(rect, front):
+    """Coordinate along the door wall 0.75 m from the start of the room's local u axis.
+
+    Fixtures are laid out from the far end of that axis, so the door never lands on a basin.
+    """
+    x0, y0, x1, y1 = rect
+    return {"N": x0 + 0.75, "S": x1 - 0.75, "E": y1 - 0.75, "W": y0 + 0.75}[front]
+
+
 def toilet_block(p, bid, lvl, prefix, rect, access, access_room, programme, facade=None, vest=None):
     """Split a toilet room into Ladies and Gents WCs, with a shared lobby if needed.
 
@@ -278,16 +295,18 @@ def toilet_block(p, bid, lvl, prefix, rect, access, access_room, programme, faca
         p.room(bid, lvl, ids["gents"], "Gents WC", world(depth / 2, depth, r0, r1), programme=programme,
                fit="wc_gents", front=away, facade=facade)
         p.link(access_room, ids["lobby"], "door", at=along((b0 + b1) / 2), width=1.0)
-        p.link(ids["lobby"], ids["ladies"], "door", at=across(depth / 4), width=0.9)
-        p.link(ids["lobby"], ids["gents"], "door", at=across(3 * depth / 4), width=0.9)
+        for key in ("ladies", "gents"):
+            room = next(r for r in p.rooms if r["id"] == ids[key])
+            p.link(ids["lobby"], ids[key], "door", at=door_near_start(room["rect"], away), width=0.9)
     else:
         away = {"W": "E", "E": "W", "S": "N", "N": "S"}[access]
         p.room(bid, lvl, ids["ladies"], "Ladies WC", world(0, depth, 0, length / 2), programme=programme,
                fit="wc_ladies", front=away, facade=facade)
         p.room(bid, lvl, ids["gents"], "Gents WC", world(0, depth, length / 2, length), programme=programme,
                fit="wc_gents", front=away, facade=facade)
-        p.link(access_room, ids["ladies"], "door", at=along(length / 2 - 1.0), width=0.9)
-        p.link(access_room, ids["gents"], "door", at=along(length / 2 + 1.0), width=0.9)
+        for key in ("ladies", "gents"):
+            room = next(r for r in p.rooms if r["id"] == ids[key])
+            p.link(access_room, ids[key], "door", at=door_near_start(room["rect"], away), width=0.9)
 
 
 def arrival_pavilion(p):
@@ -426,7 +445,7 @@ def dining_pavilion(p):
     R("dining", "L1", "roof.restaurant", "Rooftop restaurant", (91, 107, 108, 122),
       programme="rooftop_restaurant", fit="dining", facade={"N": "glazed", "W": "glazed", "E": "picture_window"})
     R("dining", "L1", "roof.kitchen", "Rooftop kitchen", (83, 108, 91, 118), programme="rooftop_kitchen",
-      fit="kitchen", front="E", facade={"W": "high", "N": "high"})
+      fit="kitchen", front="N", facade={"W": "high", "N": "high"})
     R("dining", "L1", "roof.store", "Rooftop store", (80, 103, 86, 108), programme="rooftop_store",
       fit="stores", facade={"W": "high"})
     R("dining", "L1", "roof.service", "Service lift lobby", (81, 94, 86, 103), kind="circulation",
@@ -472,8 +491,8 @@ def event_hall(p):
     p.door("events.pantry", "W", 84.5, 1.8)
     p.link("events.prefunction", "events.hall", "door", at=[78.0, 84.0, 90.0], width=2.4)
     p.link("events.hall", "events.pantry", "door", at=[80.0, 88.0], width=1.8)
-    p.link("events.hall", "events.conference", "door", width=1.2)
-    p.link("events.hall", "events.meeting", "door", width=1.2)
+    p.link("events.hall", "events.conference", "door", width=0.9)
+    p.link("events.hall", "events.meeting", "door", width=0.9)
     p.link("events.pantry", "events.store", "door", width=1.5)
 
 
@@ -599,15 +618,24 @@ def guest_court(p, cid, ox, oy, core_side):
                 entry_x = (x0 + 3.0, x0 + 5.0)
                 R(bid, lvl, f"{key}.bed", "Guest room", T((x0, bed_y[0], x0 + 5, bed_y[1])),
                   programme="guest_room", fit="guest_bed", front=view, facade=bed_facade)
-                R(bid, lvl, f"{key}.bath", "Guest bath", T((bath_x[0], svc_y[0], bath_x[1], svc_y[1])),
-                  programme="guest_room", fit="guest_bath", front=view, facade={gallery_face: "bath"})
-                R(bid, lvl, f"{key}.entry", "Guest entry", T((entry_x[0], svc_y[0], entry_x[1], svc_y[1])),
-                  programme="guest_room", fit="guest_entry", front=view, facade={gallery_face: "entry"})
+                bath_rect = T((bath_x[0], svc_y[0], bath_x[1], svc_y[1]))
+                partition_x = T((x0 + 3, 0, x0 + 3, 0))[0]
+                door_hi = abs(partition_x - bath_rect[2]) < 1e-6
+                R(bid, lvl, f"{key}.bath", "Guest bath", bath_rect, programme="guest_room",
+                  fit="guest_bath_r" if door_hi == (view == "N") else "guest_bath_l", front=view,
+                  facade={gallery_face: "bath"})
+                entry_rect = T((entry_x[0], svc_y[0], entry_x[1], svc_y[1]))
+                party_x = T((x0 + 5, 0, x0 + 5, 0))[0]
+                party_hi = abs(party_x - entry_rect[2]) < 1e-6
+                left = party_hi != (view == "N")
+                R(bid, lvl, f"{key}.entry", "Guest entry", entry_rect, programme="guest_room",
+                  fit="guest_entry_l" if left else "guest_entry_r", front=view, facade={gallery_face: "solid"})
+                p.door(f"{key}.entry", gallery_face, round(T((x0 + 3.65, 0, x0 + 3.65, 0))[0], 3), 1.0)
                 R(bid, lvl, f"{key}.balcony", "Balcony" if lvl == "L1" else "Garden terrace",
                   T((x0, bal_y[0], x0 + 5, bal_y[1])), kind="balcony", programme="guest_room",
                   fit="balcony" if lvl == "L1" else "garden", front=view)
                 p.link(f"{key}.entry", f"{key}.bed", "open")
-                p.link(f"{key}.entry", f"{key}.bath", "door", width=0.8)
+                p.link(f"{key}.entry", f"{key}.bath", "door", width=0.8, into=f"{key}.bath")
                 # Jaali privacy screens between upper balconies.
                 if lvl == "L1":
                     for xs in (x0 + 0.08, x0 + 4.92):
@@ -940,13 +968,53 @@ def build():
     compute_walls(p)
     compute_open_edges(p)
     trees_and_lights(p)
+    swings = door_swings(p)
+    dropped = 0
     for r in p.rooms:
         items = fit_room(r)
+        if not (r["fit"] or "").startswith(("guest_", "wc_")):
+            keep = [it for it in items if not blocks_door(it, swings.get((r["building"], r["level"]), []))]
+            dropped += len(items) - len(keep)
+            items = keep
         z = p.buildings[r["building"]]["levels"][r["level"]]["z"]
         for it in items:
             it["z"] = round(z + it.get("z", 0.0), 3)
         p.buildings[r["building"]]["furniture"].append({"room": r["id"], "level": r["level"], "items": items})
+    if dropped:
+        print(f"kept {dropped} fixtures out of door swings")
     return p
+
+
+def door_swings(p):
+    """Rectangles swept by every hinged door leaf, per building level."""
+    out = {}
+    for b in p.buildings.values():
+        for w in b["walls"]:
+            for o in w["openings"]:
+                if "swing" not in o or o["width"] >= 2.0:
+                    continue
+                s = o["swing"]
+                leaf = o["width"] if o["width"] <= 1.25 else o["width"] / 2
+                near = w["c"] + s * w["t"] / 2
+                lo, hi = sorted((near, near + s * leaf))
+                a0, a1 = o["at"] - o["width"] / 2, o["at"] + o["width"] / 2
+                rect = (a0, lo, a1, hi) if w["axis"] == "x" else (lo, a0, hi, a1)
+                out.setdefault((b["id"], w["level"]), []).append(rect)
+    return out
+
+
+def blocks_door(item, rects):
+    w, d, _ = CATALOGUE[item["name"]]
+    rad = math.radians(item["rot"])
+    hw = (abs(w * math.cos(rad)) + abs(d * math.sin(rad))) / 2
+    hd = (abs(w * math.sin(rad)) + abs(d * math.cos(rad))) / 2
+    box_ = (item["x"] - hw, item["y"] - hd, item["x"] + hw, item["y"] + hd)
+    for r in rects:
+        ox = min(box_[2], r[2]) - max(box_[0], r[0])
+        oy = min(box_[3], r[3]) - max(box_[1], r[1])
+        if ox > 0.05 and oy > 0.05:
+            return True
+    return False
 
 
 def main():
