@@ -42740,17 +42740,17 @@
   {
    "name": "03 Ground floor axonometric",
    "eye": [
-    -20,
-    -60,
-    190
+    20,
+    -15,
+    150
    ],
    "target": [
-    130,
-    100,
+    112,
+    108,
     0
    ],
    "ortho": true,
-   "height": 190,
+   "height": 105,
    "hide": [
     "Roofs",
     "Level 1 - First floor",
@@ -42760,17 +42760,17 @@
   {
    "name": "04 First floor axonometric",
    "eye": [
-    -20,
-    -60,
-    190
+    20,
+    -15,
+    150
    ],
    "target": [
-    130,
-    100,
+    112,
+    108,
     0
    ],
    "ortho": true,
-   "height": 190,
+   "height": 105,
    "hide": [
     "Roofs",
     "Lighting"
@@ -42824,13 +42824,13 @@
   {
    "name": "08 Swimming pool and landscape",
    "eye": [
-    104.0,
-    128.0,
-    7.0
+    97.0,
+    138.0,
+    10.0
    ],
    "target": [
-    140.0,
-    162.0,
+    138.0,
+    157.0,
     0.0
    ],
    "fov": 60,

@@ -8,8 +8,8 @@ __pycache__/
 *~.skp
 *.tmp
 
-# Build logs written by the SketchUp builder
-sketchup/out/*.log
+# Build logs and recorded scene graph from the SketchUp builder
+sketchup/out/
 
 # Editors and OS
 .vscode/
