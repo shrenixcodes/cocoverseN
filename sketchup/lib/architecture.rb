@@ -14,10 +14,11 @@ module Cocoversen
       @log = log
     end
 
-    def build(parent, buildings)
+    def build(parent, buildings, rooms = [])
       root = parent.add_group
       root.name = 'Buildings'
-      buildings.each { |b| build_building(root.entities, b) }
+      by_b = rooms.group_by { |r| r['building'] }
+      buildings.each { |b| build_building(root.entities, b, by_b[b['id']] || []) }
       root
     end
 
@@ -30,7 +31,7 @@ module Cocoversen
       g
     end
 
-    def build_building(ents, b)
+    def build_building(ents, b, rooms)
       tag = b['zone'] == 'service' ? 'Service areas' : nil
       bg = group(ents, b['name'], tag)
       e = bg.entities
@@ -42,14 +43,26 @@ module Cocoversen
       end
 
       b['levels'].each_key do |lvl|
+        next unless level_content?(b, lvl)
         lg = group(e, LEVEL_TAGS.fetch(lvl), LEVEL_TAGS.fetch(lvl))
         build_level(lg.entities, b, lvl)
       end
 
       build_columns(e, b)
-      build_roofs(e, b)
+      build_roofs(e, b, rooms)
       build_extras(e, b)
       @log.call("  #{b['name']}: #{b['walls'].length} walls, #{b['columns'].length} columns")
+    end
+
+    def level_content?(b, lvl)
+      z = b['levels'][lvl]['z']
+      (lvl != 'L0' && b['slabs'].any? { |s| (s['z'] - z).abs < 0.01 }) ||
+        b['walls'].any? { |w| w['level'] == lvl } ||
+        b['railings'].any? { |r| (r['z'] - z).abs < 0.01 } ||
+        b['screens'].any? { |s| (s['z'] - z).abs < 0.01 } ||
+        b['stairs'].any? { |s| (s['z0'] - z).abs < 0.01 } ||
+        (b['pergolas'] || []).any? { |p| (p['z'] - z).abs < 0.01 } ||
+        b['furniture'].any? { |f| f['level'] == lvl && !f['items'].empty? }
     end
 
     def build_level(e, b, lvl)
@@ -61,13 +74,18 @@ module Cocoversen
       end
 
       walls = b['walls'].select { |w| w['level'] == lvl }
-      ext = group(e, 'External walls', 'External walls')
-      int = group(e, 'Internal walls', 'Internal walls')
-      ops = group(e, 'Doors & windows', 'Doors & windows')
+      ext_walls = walls.select { |w| w['kind'] == 'ext' }
+      int_walls = walls.reject { |w| w['kind'] == 'ext' }
+      has_ops = walls.any? { |w| w['openings'].any? { |o| o['kind'] != 'pass' } }
+      ext = ext_walls.empty? ? nil : group(e, 'External walls', 'External walls')
+      int = int_walls.empty? ? nil : group(e, 'Internal walls', 'Internal walls')
+      ops = has_ops ? group(e, 'Doors & windows', 'Doors & windows') : nil
+      has_l1 = lvl == 'L0' && b['levels'].key?('L1')
       walls.each do |w|
         target = w['kind'] == 'ext' ? ext.entities : int.entities
         mat = w['kind'] == 'ext' ? @m['plaster'] : @m['plaster_int']
-        build_wall(target, ops.entities, w, mat)
+        ww = has_l1 ? w.merge('h' => w['h'] - 0.04) : w
+        build_wall(target, ops&.entities, ww, mat)
       end
 
       rails = b['railings'].select { |r| (r['z'] - b['levels'][lvl]['z']).abs < 0.01 }
@@ -153,17 +171,31 @@ module Cocoversen
       tread = run / per
       xm = (x0 + x1) / 2.0
       mat = @m['sandstone']
-      per.times do |i|
-        ya = y0 + i * tread
-        box(ents, x0, ya, z0 + i * rh, xm - 0.05, ya + tread, z0 + (i + 1) * rh, mat)
+      if s['dir'] == 'S'
+        per.times do |i|
+          ya = y1 - i * tread
+          box(ents, x0, ya - tread, z0 + i * rh, xm - 0.05, ya, z0 + (i + 1) * rh, mat)
+        end
+        zl = z0 + per * rh
+        box(ents, x0, y0, zl - 0.2, x1, y0 + landing, zl, mat)
+        per.times do |i|
+          yb = y0 + landing + i * tread
+          box(ents, xm + 0.05, yb, zl + i * rh, x1, yb + tread, zl + (i + 1) * rh, mat)
+        end
+        box(ents, xm - 0.05, y0 + landing, z0, xm + 0.05, y1, z1 + 1.0, @m['bronze'])
+      else
+        per.times do |i|
+          ya = y0 + i * tread
+          box(ents, x0, ya, z0 + i * rh, xm - 0.05, ya + tread, z0 + (i + 1) * rh, mat)
+        end
+        zl = z0 + per * rh
+        box(ents, x0, y1 - landing, zl - 0.2, x1, y1, zl, mat)
+        per.times do |i|
+          yb = y1 - landing - i * tread
+          box(ents, xm + 0.05, yb - tread, zl + i * rh, x1, yb, zl + (i + 1) * rh, mat)
+        end
+        box(ents, xm - 0.05, y0, z0, xm + 0.05, y1 - landing, z1 + 1.0, @m['bronze'])
       end
-      zl = z0 + per * rh
-      box(ents, x0, y1 - landing, zl - 0.2, x1, y1, zl, mat)
-      per.times do |i|
-        yb = y1 - landing - i * tread
-        box(ents, xm + 0.05, yb - tread, zl + i * rh, x1, yb, zl + (i + 1) * rh, mat)
-      end
-      box(ents, xm - 0.05, y0, z0, xm + 0.05, y1 - landing, z1 + 1.0, @m['bronze'])
     end
 
     def build_columns(e, b)
@@ -174,7 +206,7 @@ module Cocoversen
       end
     end
 
-    def build_roofs(e, b)
+    def build_roofs(e, b, rooms = [])
       return if b['roofs'].empty? && b['parapets'].empty?
       g = group(e, 'Roofs', 'Roofs')
       b['roofs'].each do |r|
@@ -192,14 +224,69 @@ module Cocoversen
         end
       end
       b['parapets'].each do |p|
-        x0, y0, x1, y1 = p['rect']
         z0 = p['z']
         z1 = z0 + p['h']
         pe = g.entities
-        box(pe, x0 - 0.15, y0 - 0.15, z0, x1 + 0.15, y0 + 0.1, z1, @m['plaster'])
-        box(pe, x0 - 0.15, y1 - 0.1, z0, x1 + 0.15, y1 + 0.15, z1, @m['plaster'])
-        box(pe, x0 - 0.15, y0 + 0.1, z0, x0 + 0.1, y1 - 0.1, z1, @m['plaster'])
-        box(pe, x1 - 0.1, y0 + 0.1, z0, x1 + 0.15, y1 - 0.1, z1, @m['plaster'])
+        pmat = @m[p['material']] || @m['plaster']
+        if p['rect']
+          x0, y0, x1, y1 = p['rect']
+          box(pe, x0 - 0.15, y0 - 0.15, z0, x1 + 0.15, y0 + 0.1, z1, pmat)
+          box(pe, x0 - 0.15, y1 - 0.1, z0, x1 + 0.15, y1 + 0.15, z1, pmat)
+          box(pe, x0 - 0.15, y0 + 0.1, z0, x0 + 0.1, y1 - 0.1, z1, pmat)
+          box(pe, x1 - 0.1, y0 + 0.1, z0, x1 + 0.15, y1 - 0.1, z1, pmat)
+        else
+          p['points'].each_cons(2) do |(xa, ya), (xb, yb)|
+            if (ya - yb).abs < 1e-6
+              box(pe, [xa, xb].min - 0.125, ya - 0.125, z0, [xa, xb].max + 0.125, ya + 0.125, z1, pmat)
+            else
+              box(pe, xa - 0.125, [ya, yb].min - 0.125, z0, xa + 0.125, [ya, yb].max + 0.125, z1, pmat)
+            end
+          end
+        end
+      end
+      build_ceilings(g.entities, b, rooms)
+    end
+
+    def build_ceilings(ents, b, rooms)
+      return if rooms.empty? || (!b['id'].start_with?('guest.') && b['id'] != 'dining')
+      cg = ents.add_group
+      cg.name = 'Ceilings'
+      ce = cg.entities
+      if b['id'].start_with?('guest.')
+        z_ceil = b['eave'].to_f - 0.02
+        rooms.select { |r| r['level'] == 'L1' && r['kind'] == 'enclosed' }.each do |r|
+          x0, y0, x1, y1 = r['rect']
+          face(ce, [pt(x0 + 0.08, y0 + 0.08, z_ceil), pt(x0 + 0.08, y1 - 0.08, z_ceil),
+                    pt(x1 - 0.08, y1 - 0.08, z_ceil), pt(x1 - 0.08, y0 + 0.08, z_ceil)], @m['plaster_int'])
+        end
+      elsif b['id'] == 'dining'
+        # Ground-floor dining rooms get plaster ceilings + teak rafters below the L1 slab.
+        rooms.select { |r| r['level'] == 'L0' && %w[dining.add dining.specialty dining.cafe dining.lounge dining.buffet].include?(r['id']) }.each do |r|
+          x0, y0, x1, y1 = r['rect']
+          zc = 4.48
+          face(ce, [pt(x0 + 0.08, y0 + 0.08, zc), pt(x0 + 0.08, y1 - 0.08, zc),
+                    pt(x1 - 0.08, y1 - 0.08, zc), pt(x1 - 0.08, y0 + 0.08, zc)], @m['plaster_int'])
+          if %w[dining.add dining.specialty].include?(r['id'])
+            n = ((y1 - y0) / 3.8).round
+            (1...n).each do |k|
+              by = y0 + (y1 - y0) * k / n.to_f
+              box(ce, x0 + 0.15, by - 0.08, zc - 0.22, x1 - 0.15, by + 0.08, zc, @m['teak'])
+            end
+          end
+        end
+        # Rooftop restaurant ceiling + timber rafters.
+        rr = rooms.find { |r| r['id'] == 'roof.restaurant' }
+        if rr
+          x0, y0, x1, y1 = rr['rect']
+          zc = 8.73
+          face(ce, [pt(x0 + 0.08, y0 + 0.08, zc), pt(x0 + 0.08, y1 - 0.08, zc),
+                    pt(x1 - 0.08, y1 - 0.08, zc), pt(x1 - 0.08, y0 + 0.08, zc)], @m['plaster_int'])
+          n = ((y1 - y0) / 3.8).round
+          (1...n).each do |k|
+            by = y0 + (y1 - y0) * k / n.to_f
+            box(ce, x0 + 0.15, by - 0.08, zc - 0.22, x1 - 0.15, by + 0.08, zc, @m['teak'])
+          end
+        end
       end
     end
 

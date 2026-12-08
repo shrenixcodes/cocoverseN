@@ -6,7 +6,7 @@ Areas are measured to wall centre lines. The required column uses the corrected 
 
 | Group | Space | Required (m²) | Proposed (m²) | Δ | Notes |
 | --- | --- | ---: | ---: | ---: | --- |
-| Guest Rooms | Guest room | 3,600 | 3,600 | -0.0% | 80 rooms; enclosed 3,000 + balconies/terraces 600 |
+| Guest Rooms | Guest room | 3,600 | 3,600 | +0.0% | 80 rooms; enclosed 3,000 + balconies/terraces 600 |
 | Lobby | Entrance lobby | 180 | 180 | +0.0% |  |
 | Lobby | Reception | 50 | 50 | -1.0% |  |
 | Lobby | Concierge | 20 | 20 | +1.2% |  |
@@ -57,7 +57,7 @@ Areas are measured to wall centre lines. The required column uses the corrected 
 
 | Group | Required (m²) | Proposed (m²) | Δ |
 | --- | ---: | ---: | ---: |
-| Guest Rooms | 3,600 | 3,600 | -0.0% |
+| Guest Rooms | 3,600 | 3,600 | +0.0% |
 | Lobby | 480 | 477 | -0.6% |
 | Restaurants / F&B | 1,000 | 1,014 | +1.4% |
 | Rooftop enclosed | 500 | 505 | +1.0% |

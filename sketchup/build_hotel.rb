@@ -34,7 +34,7 @@ module Cocoversen
         mats, tags = Materials.install(model)
         library = ComponentLibrary.new(model, mats, data['catalogue'])
         log.call("Building #{data['buildings'].length} buildings ...")
-        ArchitectureBuilder.new(model, mats, tags, library, log).build(model.entities, data['buildings'])
+        ArchitectureBuilder.new(model, mats, tags, library, log).build(model.entities, data['buildings'], data['rooms'])
         log.call('Building site and landscape ...')
         LandscapeBuilder.new(model, mats, tags, library, log).build(model.entities, data)
         Scenes.configure_model(model, data['site'])

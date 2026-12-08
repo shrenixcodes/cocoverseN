@@ -83,8 +83,8 @@ module Cocoversen
       revolve(ents, cx, cy, [[r, z0], [r, z1]], segments, mat)
     end
 
-    def sphere(ents, cx, cy, cz, r, mat, squash = 1.0, segments = 10)
-      steps = 6
+    def sphere(ents, cx, cy, cz, r, mat, squash = 1.0, segments = 12)
+      steps = 7
       profile = (0..steps).map do |i|
         phi = -Math::PI / 2 + Math::PI * i / steps
         [r * Math.cos(phi), cz + r * squash * Math.sin(phi)]
@@ -94,25 +94,26 @@ module Cocoversen
       revolve(ents, cx, cy, profile, segments, mat)
     end
 
-    # Closed hip-roof solid over rect with its eave at z. Slopes get mat,
+    # Closed hip-roof solid over rect with its soffit at z. Slopes get mat,
     # the soffit and fascia get soffit_mat.
     def hip_roof(ents, rect, z, pitch_deg, mat, soffit_mat, fascia = 0.25)
       x0, y0, x1, y1 = rect
       w = x1 - x0
       d = y1 - y0
+      ze = z + fascia
       t = Math.tan(pitch_deg * Math::PI / 180.0)
       if w >= d
         rise = d / 2.0 * t
         ym = (y0 + y1) / 2.0
-        ra = pt(x0 + d / 2.0, ym, z + rise)
-        rb = pt(x1 - d / 2.0, ym, z + rise)
+        ra = pt(x0 + d / 2.0, ym, ze + rise)
+        rb = pt(x1 - d / 2.0, ym, ze + rise)
       else
         rise = w / 2.0 * t
         xm = (x0 + x1) / 2.0
-        ra = pt(xm, y0 + w / 2.0, z + rise)
-        rb = pt(xm, y1 - w / 2.0, z + rise)
+        ra = pt(xm, y0 + w / 2.0, ze + rise)
+        rb = pt(xm, y1 - w / 2.0, ze + rise)
       end
-      c00, c10, c11, c01 = pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)
+      c00, c10, c11, c01 = pt(x0, y0, ze), pt(x1, y0, ze), pt(x1, y1, ze), pt(x0, y1, ze)
       pyramid = ra.distance(rb) < 0.01.m
       if w >= d
         if pyramid
@@ -131,51 +132,124 @@ module Cocoversen
         face(ents, [c00, c10, ra], mat)
         face(ents, [c11, c01, rb], mat)
       end
-      zb = z - fascia
-      b00, b10, b11, b01 = pt(x0, y0, zb), pt(x1, y0, zb), pt(x1, y1, zb), pt(x0, y1, zb)
+      b00, b10, b11, b01 = pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)
       face(ents, [b00, b01, b11, b10], soffit_mat)
       [[b00, b10, c10, c00], [b10, b11, c11, c10], [b11, b01, c01, c11], [b01, b00, c00, c01]].each do |q|
         face(ents, q, soffit_mat)
       end
+      fascia + rise
+    end
+
+    # Open hip shell (outer slopes or inner vaulted ceiling, no bottom lid).
+    def hip_shell(ents, rect, z, pitch_deg, mat, reverse_winding: false)
+      x0, y0, x1, y1 = rect
+      w = x1 - x0
+      d = y1 - y0
+      t = Math.tan(pitch_deg * Math::PI / 180.0)
+      if w >= d
+        rise = d / 2.0 * t
+        ym = (y0 + y1) / 2.0
+        ra = pt(x0 + d / 2.0, ym, z + rise)
+        rb = pt(x1 - d / 2.0, ym, z + rise)
+      else
+        rise = w / 2.0 * t
+        xm = (x0 + x1) / 2.0
+        ra = pt(xm, y0 + w / 2.0, z + rise)
+        rb = pt(xm, y1 - w / 2.0, z + rise)
+      end
+      c00, c10, c11, c01 = pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)
+      pyramid = ra.distance(rb) < 0.01.m
+      polys = if pyramid
+                [[c00, c10, ra], [c10, c11, ra], [c11, c01, ra], [c01, c00, ra]]
+              elsif w >= d
+                [[c00, c10, rb, ra], [c11, c01, ra, rb], [c10, c11, rb], [c01, c00, ra]]
+              else
+                [[c10, c11, rb, ra], [c01, c00, ra, rb], [c00, c10, ra], [c11, c01, rb]]
+              end
+      polys.each { |pts| face(ents, reverse_winding ? pts.reverse : pts, mat) }
       rise
     end
 
-    # Two-tier roof: a lower hipped skirt, a band of clerestory glazing and a
-    # raised upper hip, as on the pavilions in the reference image.
-    # Returns the ridge height above z.
+    # Two-tier roof: an open-center lower hip skirt, perimeter clerestory
+    # glazing with timber mullions, tie beams, and a vaulted upper hip roof.
     def tiered_roof(ents, spec, mat, soffit_mat, glass_mat, post_mat)
       x0, y0, x1, y1 = spec['rect']
       z = spec['z'].to_f
+      fascia = 0.25
+      zf = z + fascia
       d = spec['inset'].to_f
       h1 = d * Math.tan(spec['pitch'] * Math::PI / 180.0)
-      zc = z + h1 + spec['clerestory'].to_f
+      zi = zf + h1
+      zc = zi + spec['clerestory'].to_f
+      ix0, iy0, ix1, iy1 = x0 + d, y0 + d, x1 - d, y1 - d
+
       lower = ents.add_group
       lower.name = 'Lower roof tier'
       le = lower.entities
-      o = [pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)]
-      i = [pt(x0 + d, y0 + d, z + h1), pt(x1 - d, y0 + d, z + h1), pt(x1 - d, y1 - d, z + h1), pt(x0 + d, y1 - d, z + h1)]
-      4.times { |k| face(le, [o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]], mat) }
-      face(le, i, soffit_mat)
-      zb = z - 0.25
-      b = [pt(x0, y0, zb), pt(x1, y0, zb), pt(x1, y1, zb), pt(x0, y1, zb)]
-      face(le, b.reverse, soffit_mat)
-      4.times { |k| face(le, [b[k], b[(k + 1) % 4], o[(k + 1) % 4], o[k]], soffit_mat) }
+      b = [pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)]
+      o = [pt(x0, y0, zf), pt(x1, y0, zf), pt(x1, y1, zf), pt(x0, y1, zf)]
+      bi = [pt(ix0, iy0, z), pt(ix1, iy0, z), pt(ix1, iy1, z), pt(ix0, iy1, z)]
+      i = [pt(ix0, iy0, zi), pt(ix1, iy0, zi), pt(ix1, iy1, zi), pt(ix0, iy1, zi)]
+      4.times do |k|
+        n = (k + 1) % 4
+        face(le, [o[k], o[n], i[n], i[k]], mat)
+        face(le, [b[k], b[n], o[n], o[k]], soffit_mat)
+        face(le, [b[k], bi[k], bi[n], b[n]], soffit_mat)
+        face(le, [bi[k], bi[n], i[n], i[k]], post_mat)
+      end
 
       band = ents.add_group
       band.name = 'Clerestory'
       be = band.entities
-      inner = [x0 + d, y0 + d, x1 - d, y1 - d]
-      box(be, inner[0] + 0.15, inner[1] + 0.15, z + h1, inner[2] - 0.15, inner[3] - 0.15, zc, glass_mat)
-      [[inner[0], inner[1]], [inner[2], inner[1]], [inner[2], inner[3]], [inner[0], inner[3]]].each do |px, py|
-        box(be, px - 0.15, py - 0.15, z + h1, px + 0.15, py + 0.15, zc, post_mat)
+      # Perimeter glass bands and timber mullions.
+      [[ix0, iy0, ix1, iy0, 'x'], [ix0, iy1, ix1, iy1, 'x'],
+       [ix0, iy0, ix0, iy1, 'y'], [ix1, iy0, ix1, iy1, 'y']].each do |ax, ay, bx, by, axis|
+        if axis == 'x'
+          box(be, ax + 0.1, ay - 0.02, zi + 0.06, bx - 0.1, ay + 0.02, zc - 0.06, glass_mat)
+          box(be, ax, ay - 0.08, zi, bx, ay + 0.08, zi + 0.06, post_mat)
+          box(be, ax, ay - 0.08, zc - 0.06, bx, ay + 0.08, zc, post_mat)
+          mulls = ((bx - ax) / 3.2).round
+          (1...mulls).each do |m|
+            mx = ax + (bx - ax) * m / mulls.to_f
+            box(be, mx - 0.06, ay - 0.07, zi + 0.06, mx + 0.06, ay + 0.07, zc - 0.06, post_mat)
+          end
+        else
+          box(be, ax - 0.02, ay + 0.1, zi + 0.06, ax + 0.02, by - 0.1, zc - 0.06, glass_mat)
+          box(be, ax - 0.08, ay, zi, ax + 0.08, by, zi + 0.06, post_mat)
+          box(be, ax - 0.08, ay, zc - 0.06, ax + 0.08, by, zc, post_mat)
+          mulls = ((by - ay) / 3.2).round
+          (1...mulls).each do |m|
+            my = ay + (by - ay) * m / mulls.to_f
+            box(be, ax - 0.07, my - 0.06, zi + 0.06, ax + 0.07, my + 0.06, zc - 0.06, post_mat)
+          end
+        end
+      end
+      [[ix0, iy0], [ix1, iy0], [ix1, iy1], [ix0, iy1]].each do |px, py|
+        box(be, px - 0.14, py - 0.14, zi, px + 0.14, py + 0.14, zc, post_mat)
+      end
+      # Timber tie beams across the clerestory lantern.
+      beams_n = 4
+      (1...beams_n).each do |k|
+        bx = ix0 + (ix1 - ix0) * k / beams_n.to_f
+        box(be, bx - 0.12, iy0, zc - 0.24, bx + 0.12, iy1, zc, post_mat)
       end
 
       upper = ents.add_group
       upper.name = 'Upper roof tier'
+      ue = upper.entities
       u = spec['upper_overhang'].to_f
-      rise = hip_roof(upper.entities, [inner[0] - u, inner[1] - u, inner[2] + u, inner[3] + u], zc,
-                      spec['upper_pitch'], mat, soffit_mat)
-      zc + rise - z
+      ux0, uy0, ux1, uy1 = ix0 - u, iy0 - u, ix1 + u, iy1 + u
+      rise = hip_shell(ue, [ux0, uy0, ux1, uy1], zc + fascia, spec['upper_pitch'], mat)
+      hip_shell(ue, [ix0, iy0, ix1, iy1], zc, spec['upper_pitch'], soffit_mat, reverse_winding: true)
+      ub = [pt(ux0, uy0, zc), pt(ux1, uy0, zc), pt(ux1, uy1, zc), pt(ux0, uy1, zc)]
+      uo = [pt(ux0, uy0, zc + fascia), pt(ux1, uy0, zc + fascia), pt(ux1, uy1, zc + fascia), pt(ux0, uy1, zc + fascia)]
+      ui = [pt(ix0, iy0, zc), pt(ix1, iy0, zc), pt(ix1, iy1, zc), pt(ix0, iy1, zc)]
+      4.times do |k|
+        n = (k + 1) % 4
+        face(ue, [ub[k], ub[n], uo[n], uo[k]], soffit_mat)
+        face(ue, [ub[k], ui[k], ui[n], ub[n]], soffit_mat)
+      end
+      zc + fascia + rise - z
     end
 
     # Solid ramp rising toward dir (N/S/E/W).

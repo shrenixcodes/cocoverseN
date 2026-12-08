@@ -8,6 +8,7 @@ TOLERANCE away from its target.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -27,6 +28,8 @@ def load():
 
 def validate(layout):
     problems = []
+    rooms_by_id = {r["id"]: r for r in layout["rooms"]}
+    cat = layout["catalogue"]
     by_level = defaultdict(list)
     for r in layout["rooms"]:
         by_level[(r["building"], r["level"])].append(r)
@@ -40,6 +43,96 @@ def validate(layout):
         for idb, rb in plinths[i + 1:]:
             if ida != idb and overlaps(ra, rb):
                 problems.append(f"overlapping buildings {ida} / {idb}")
+
+    open_rects = defaultdict(list)
+    for r in layout["rooms"]:
+        if r["kind"] in ("balcony", "terrace", "gallery", "verandah"):
+            open_rects[(r["building"], r["level"])].append(r["rect"])
+
+    for b in layout["buildings"]:
+        for p in b["parapets"]:
+            pz0, pz1 = p["z"], p["z"] + p["h"]
+            segs = []
+            if "rect" in p:
+                x0, y0, x1, y1 = p["rect"]
+                segs = [("x", y0, x0, x1), ("x", y1, x0, x1), ("y", x0, y0, y1), ("y", x1, y0, y1)]
+            else:
+                pts = p["points"]
+                for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+                    if abs(ya - yb) < 1e-6:
+                        segs.append(("x", ya, min(xa, xb), max(xa, xb)))
+                    else:
+                        segs.append(("y", xa, min(ya, yb), max(ya, yb)))
+            for w in b["walls"]:
+                wz0, wz1 = w["z"], w["z"] + w["h"]
+                if wz1 <= pz0 + 0.01 or wz0 >= pz1 - 0.01:
+                    continue
+                for axis, c, sa, sb in segs:
+                    if w["axis"] == axis and abs(w["c"] - c) < 0.25 and min(w["b"], sb) > max(w["a"], sa) + 0.01:
+                        problems.append(f"parapet overlaps wall {w.get('room', 'int')} in {b['id']}")
+
+        for i, ra in enumerate(b["roofs"]):
+            for rb in b["roofs"][i + 1:]:
+                za0 = ra["z"]
+                za1 = ra["z"] + (ra.get("t", 0.3) if ra["type"] == "flat" else 5.0)
+                zb0 = rb["z"]
+                zb1 = rb["z"] + (rb.get("t", 0.3) if rb["type"] == "flat" else 5.0)
+                if za0 < zb1 - 0.01 and zb0 < za1 - 0.01 and overlaps(ra["rect"], rb["rect"]):
+                    problems.append(f"overlapping roofs in {b['id']}")
+            if ra["type"] == "flat":
+                rz0, rz1 = ra["z"], ra["z"] + ra.get("t", 0.3)
+                for w in b["walls"]:
+                    if w["z"] < rz1 - 0.01 and w["z"] + w["h"] > rz0 + 0.01:
+                        t = w["t"] / 2.0
+                        wr = (w["a"], w["c"] - t, w["b"], w["c"] + t) if w["axis"] == "x" else (w["c"] - t, w["a"], w["c"] + t, w["b"])
+                        if overlaps(wr, ra["rect"]):
+                            problems.append(f"flat roof overlaps wall {w.get('room', 'int')} in {b['id']}")
+
+        for w in b["walls"]:
+            for o in w["openings"]:
+                o0, o1 = o["at"] - o["width"] / 2, o["at"] + o["width"] / 2
+                orect = (o0, w["c"] - 0.3, o1, w["c"] + 0.3) if w["axis"] == "x" else (w["c"] - 0.3, o0, w["c"] + 0.3, o1)
+                for st in b["stairs"]:
+                    if not (w["z"] + w["h"] <= st["z0"] or w["z"] >= st["z1"]) and overlaps(orect, st["rect"]):
+                        problems.append(f"stair collides with opening in {b['id']} ({w.get('room', 'int')})")
+                for lf in b["lifts"]:
+                    if not (w["z"] + w["h"] <= lf["z0"] or w["z"] >= lf["z1"]) and overlaps(orect, lf["rect"]):
+                        problems.append(f"lift collides with opening in {b['id']} ({w.get('room', 'int')})")
+                if w["kind"] == "ext" and w["level"] != "L0" and o["kind"] in ("door", "glazed_door") and o["sill"] < 0.05:
+                    rm = rooms_by_id[w["room"]]
+                    rx0, ry0, rx1, ry1 = rm["rect"]
+                    pt = ((o["at"], w["c"] + (0.5 if abs(w["c"] - ry1) < 0.05 else -0.5)) if w["axis"] == "x"
+                          else (w["c"] + (0.5 if abs(w["c"] - rx1) < 0.05 else -0.5), o["at"]))
+                    if not any(r[0] <= pt[0] <= r[2] and r[1] <= pt[1] <= r[3] for r in open_rects[(b["id"], w["level"])]):
+                        problems.append(f"upper-floor door without balcony in {w['room']}")
+
+        for f in b["furniture"]:
+            lvl = f["level"]
+            lz = b["levels"][lvl]["z"]
+            lh = b["levels"][lvl]["h"]
+            rm = rooms_by_id[f["room"]]
+            rx0, ry0, rx1, ry1 = rm["rect"]
+            boxes = []
+            for it in f["items"]:
+                w, d, _ = cat[it["name"]]
+                if it["name"] == "umbrella":
+                    w = d = 0.25  # Pole clearance at floor level; canopy sits above tables.
+                a = math.radians(it["rot"])
+                ca, sa = abs(math.cos(a)), abs(math.sin(a))
+                hw, hd = (w * ca + d * sa) / 2, (w * sa + d * ca) / 2
+                r = (it["x"] - hw, it["y"] - hd, it["x"] + hw, it["y"] + hd)
+                if r[0] < rx0 - 0.05 or r[2] > rx1 + 0.05 or r[1] < ry0 - 0.05 or r[3] > ry1 + 0.05:
+                    problems.append(f"furniture {it['name']} outside room {f['room']}")
+                for st in b["stairs"]:
+                    if not (lz + lh <= st["z0"] or lz >= st["z1"]) and overlaps(r, st["rect"]):
+                        problems.append(f"furniture {it['name']} hits stair in {f['room']}")
+                for lf in b["lifts"]:
+                    if not (lz + lh <= lf["z0"] or lz >= lf["z1"]) and overlaps(r, lf["rect"]):
+                        problems.append(f"furniture {it['name']} hits lift in {f['room']}")
+                for oname, or_ in boxes:
+                    if overlaps(r, or_):
+                        problems.append(f"furniture {it['name']} overlaps {oname} in {f['room']}")
+                boxes.append((it["name"], r))
     return problems
 
 
@@ -103,6 +196,8 @@ def main():
             if item["id"] == "circulation_cores":
                 note = "Enclosed cores, stairs, lifts, service corridors"
             delta = (prop - req) / req if req else 0.0
+            if abs(delta) < 5e-4:
+                delta = 0.0
             if abs(delta) > TOLERANCE:
                 over_tolerance.append(f"{item['name']} ({g['name']}): {delta:+.1%}")
             out(f"| {g['name']} | {item['name']} | {fmt(req)} | {fmt(prop)} | {delta:+.1%} | {note} |")
@@ -119,7 +214,10 @@ def main():
     out("| Group | Required (m²) | Proposed (m²) | Δ |")
     out("| --- | ---: | ---: | ---: |")
     for name, req, prop, _ in group_rows:
-        out(f"| {name} | {fmt(req)} | {fmt(prop)} | {(prop - req) / req:+.1%} |")
+        d = (prop - req) / req if req else 0.0
+        if abs(d) < 5e-4:
+            d = 0.0
+        out(f"| {name} | {fmt(req)} | {fmt(prop)} | {d:+.1%} |")
     out("")
     comparable = total_prop + open_area["guest_room"]
     out(f"- Programme total (corrected): **{fmt(total_req)} m²**, including 80 × 45 m² rooms gross of balconies. "

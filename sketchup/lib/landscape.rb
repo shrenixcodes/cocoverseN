@@ -6,7 +6,7 @@ module Cocoversen
     extend Primitives
 
     # Surface heights keep coplanar faces apart.
-    Z = { ground: 0.0, fire: 0.012, road: 0.02, paving: 0.03, path: 0.04, lawn: 0.05, line: 0.045 }.freeze
+    Z = { ground: 0.0, fire: 0.012, road: 0.02, paving: 0.03, svc_path: 0.036, path: 0.04, lawn: 0.05, line: 0.045 }.freeze
 
     def self.pergola(ents, p, mats, tag)
       g = ents.add_group
@@ -45,8 +45,14 @@ module Cocoversen
       e = root.entities
 
       layer_group(e, 'Ground', 'Site') do |g|
-        flat(g, [-140, -120, 400, 330], -0.05, @m['context'])
+        flat(g, [-600, -600, 860, 860], -0.05, @m['context'])
         flat(g, [0, 0, site['width'], site['depth']], Z[:ground], @m['ground'])
+        # Low distant Aravalli hill silhouettes beyond the northern boundary.
+        [
+          [-180, 380, 120, 480, 12], [-20, 410, 280, 520, 14], [180, 390, 460, 490, 11]
+        ].each do |hx0, hy0, hx1, hy1, hpitch|
+          hip_roof(g, [hx0, hy0, hx1, hy1], -0.05, hpitch, @m['grasscrete'], @m['context'], 0.05)
+        end
       end
       layer_group(e, 'Boundary & garden walls', 'Site') do |g|
         l['walls'].each { |w| polyline_box(g, w['points'], w['t'], 0.0, w['h'], @m[w['material']] || @m['sandstone']) }
@@ -56,7 +62,7 @@ module Cocoversen
       end
       layer_group(e, 'Service road & yard', 'Service areas') do |g|
         l['roads'].select { |r| r['service'] }.each { |r| flat(g, r['rect'], Z[:road], @m['concrete']) }
-        l['service_paths'].each { |p| path_rects(p).each { |r| flat(g, r, Z[:path], @m['concrete']) } }
+        l['service_paths'].each { |p| path_rects(p).each { |r| flat(g, r, Z[:svc_path], @m['concrete']) } }
       end
       layer_group(e, 'Fire tender loop', 'Circulation') do |g|
         l['fire_lanes'].each { |p| path_rects(p).each { |r| flat(g, r, Z[:fire], @m['grasscrete']) } }
@@ -204,23 +210,55 @@ module Cocoversen
       end
       box(ents, x0, y0, z1 - 0.25, x1, y0 + 0.2, z1, @m['teak'])
       box(ents, x0, y1 - 0.2, z1 - 0.25, x1, y1, z1, @m['teak'])
+      box(ents, x0, y0 + 0.2, z1 - 0.25, x0 + 0.2, y1 - 0.2, z1, @m['teak'])
+      box(ents, x1 - 0.2, y0 + 0.2, z1 - 0.25, x1, y1 - 0.2, z1, @m['teak'])
       sub = ents.add_group
       sub.name = 'Gazebo roof'
-      hip_roof(sub.entities, [x0 - 0.8, y0 - 0.8, x1 + 0.8, y1 + 0.8], z1 + 0.25, gz['pitch'], @m['terracotta'], @m['teak'])
+      hip_roof(sub.entities, [x0 - 0.8, y0 - 0.8, x1 + 0.8, y1 + 0.8], z1, gz['pitch'], @m['terracotta'], @m['teak'])
     end
 
     def water(ents, w)
       x0, y0, x1, y1 = w['rect']
       base = (w['z'] || 0.0).to_f
-      coping = w['kind'] == 'channel' ? 0.12 : 0.3
-      top = w['kind'] == 'channel' ? 0.18 : 0.12
+      channel = %w[channel channel_basin].include?(w['kind'])
+      coping = channel ? 0.12 : 0.3
+      top = channel ? 0.18 : 0.12
       mat = %w[pool infinity_trough].include?(w['kind']) ? @m['water_pool'] : @m['water']
       st = @m['sandstone']
-      box(ents, x0 - coping, y0 - coping, base, x1 + coping, y0, base + top, st)
-      box(ents, x0 - coping, y1, base, x1 + coping, y1 + coping, base + top, st)
-      box(ents, x0 - coping, y0, base, x0, y1, base + top, st)
-      box(ents, x1, y0, base, x1 + coping, y1, base + top, st)
+      if w['kind'] == 'channel_basin'
+        xm = (x0 + x1) / 2.0
+        ym = (y0 + y1) / 2.0
+        gap = 0.35
+        [[x0 - coping, xm - gap], [xm + gap, x1 + coping]].each do |xa, xb|
+          box(ents, xa, y0 - coping, base, xb, y0, base + top, st)
+          box(ents, xa, y1, base, xb, y1 + coping, base + top, st)
+        end
+        [[y0, ym - gap], [ym + gap, y1]].each do |ya, yb|
+          box(ents, x0 - coping, ya, base, x0, yb, base + top, st)
+          box(ents, x1, ya, base, x1 + coping, yb, base + top, st)
+        end
+      else
+        open = w['open'] || []
+        box(ents, x0 - (open.include?('W') ? 0 : coping), y0 - coping, base,
+            x1 + (open.include?('E') ? 0 : coping), y0, base + top, st) unless open.include?('S')
+        box(ents, x0 - (open.include?('W') ? 0 : coping), y1, base,
+            x1 + (open.include?('E') ? 0 : coping), y1 + coping, base + top, st) unless open.include?('N')
+        box(ents, x0 - coping, y0, base, x0, y1, base + top, st) unless open.include?('W')
+        box(ents, x1, y0, base, x1 + coping, y1, base + top, st) unless open.include?('E')
+      end
       flat(ents, w['rect'], base + top - 0.05, mat)
+      if w['kind'] == 'lotus_pond'
+        [
+          [157.5, 80.2, 0.42, true], [158.9, 81.3, 0.34, false], [156.8, 91.5, 0.40, true],
+          [158.4, 93.2, 0.32, false], [161.2, 94.8, 0.44, true], [164.0, 95.6, 0.36, false],
+          [167.5, 93.4, 0.40, true], [171.2, 95.0, 0.38, false], [173.4, 88.5, 0.42, true],
+          [172.0, 81.2, 0.36, false], [168.4, 79.4, 0.44, true], [162.8, 79.8, 0.35, false],
+          [174.5, 84.2, 0.38, true], [170.0, 91.8, 0.34, false]
+        ].each do |lx, ly, lr, bloom|
+          cylinder(ents, lx, ly, lr, base + top - 0.045, base + top - 0.03, @m['foliage_olive'], 8)
+          cylinder(ents, lx, ly, 0.11, base + top - 0.03, base + top + 0.04, @m['porcelain'], 6) if bloom
+        end
+      end
     end
 
     def fountain(ents, f)

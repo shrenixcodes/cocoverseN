@@ -61,8 +61,9 @@ class Plan:
     def link(self, a, b, kind="door", at=None, width=None):
         self.links.append({"a": a, "b": b, "kind": kind, "at": at, "width": width})
 
-    def door(self, rid, side, at, width=1.2, kind="door"):
-        self.doors.append({"room": rid, "side": side, "at": at, "width": width, "kind": kind})
+    def door(self, rid, side, at, width=1.2, kind="door", sill=0.0, head=None):
+        self.doors.append({"room": rid, "side": side, "at": at, "width": width, "kind": kind,
+                           "sill": sill, "head": head})
 
 
 # ---------------------------------------------------------------------------------
@@ -95,6 +96,8 @@ def facade_openings(style, a, b, h):
         return rhythm(a, b, 4.0, 1.4, 0.9, min(2.7, h - 0.5), "window")
     if style == "high":
         return rhythm(a, b, 4.0, 1.2, max(2.1, h - 1.4), h - 0.6, "window")
+    if style == "picture_window":
+        return rhythm(a, b, 3.6, 2.4, 0.75, min(3.1, h - 0.5), "window")
     if style == "view":
         return [{"at": mid, "width": min(3.4, length - 1.2), "sill": 0.0, "head": 2.7, "kind": "glazed_door"}]
     if style == "window1":
@@ -165,8 +168,8 @@ def compute_walls(plan):
                         if e.a + 0.3 < d["at"] < e.b - 0.3:
                             openings = [o for o in openings
                                         if abs(o["at"] - d["at"]) > (o["width"] + d["width"]) / 2 + 0.3]
-                            openings.append({"at": d["at"], "width": d["width"], "sill": 0.0,
-                                             "head": 2.7 if d["kind"] != "shutter" else 3.6,
+                            openings.append({"at": d["at"], "width": d["width"], "sill": d.get("sill", 0.0),
+                                             "head": d.get("head") or (2.7 if d["kind"] != "shutter" else 3.6),
                                              "kind": d["kind"]})
                     wall.update(kind="ext", t=WALL_EXT, face=face, room=rid, openings=openings)
                 wall["openings"].sort(key=lambda o: o["at"])
@@ -176,10 +179,18 @@ def compute_walls(plan):
 def compute_open_edges(plan):
     """Columns along free edges of ground-floor verandahs/galleries, railings upstairs."""
     for b in plan.buildings.values():
-        parapet_lines = set()
+        parapet_segs = []
         for p in b["parapets"]:
-            x0, y0, x1, y1 = p["rect"]
-            parapet_lines |= {("x", round(y0, 3)), ("x", round(y1, 3)), ("y", round(x0, 3)), ("y", round(x1, 3))}
+            if "rect" in p:
+                x0, y0, x1, y1 = p["rect"]
+                parapet_segs += [("x", y0, x0, x1), ("x", y1, x0, x1), ("y", x0, y0, y1), ("y", x1, y0, y1)]
+            else:
+                pts = p["points"]
+                for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+                    if abs(ya - yb) < 1e-6:
+                        parapet_segs.append(("x", ya, min(xa, xb), max(xa, xb)))
+                    else:
+                        parapet_segs.append(("y", xa, min(ya, yb), max(ya, yb)))
         for lvl, spec in b["levels"].items():
             level_rooms = {r["id"]: tuple(r["rect"]) for r in plan.rooms
                            if r["building"] == b["id"] and r["level"] == lvl}
@@ -201,7 +212,9 @@ def compute_open_edges(plan):
                                              "z": PLINTH, "h": round(b["eave"] - PLINTH, 3),
                                              "size": b.get("column_size", 0.45)})
                 elif lvl != "L0":
-                    if (e.axis, round(e.c, 3)) in parapet_lines:
+                    mid = (e.a + e.b) / 2
+                    if any(ax == e.axis and abs(c - e.c) < 0.05 and sa - 0.05 <= mid <= sb + 0.05
+                           for ax, c, sa, sb in parapet_segs):
                         continue
                     b["railings"].append({"axis": e.axis, "c": round(e.c, 3), "a": round(e.a, 3),
                                           "b": round(e.b, 3), "z": spec["z"], "h": 1.1})
@@ -259,11 +272,17 @@ def arrival_pavilion(p):
     p.link("lobby.reception", "lobby.staff", "door")
 
     # Porte-cochere over the drop-off lane.
-    pc = p.building("porte", "Porte-cochere", "public", {"L0": {"z": 0.0, "h": 5.0}}, eave=5.0,
+    pc = p.building("porte", "Porte-cochere", "public", {"L0": {"z": 0.0, "h": 5.4}}, eave=5.4,
                     plinths=[], columns_from_open=False)
-    pc["roofs"].append({"type": "flat", "rect": [117, 57, 143, 73.5], "z": 5.0, "t": 0.5, "material": "teak"})
-    for x, y in ((118.5, 57.6), (141.5, 57.6), (118.5, 72.9), (141.5, 72.9), (130, 72.9)):
-        pc["columns"].append({"x": x, "y": y, "z": 0.0, "h": 5.0, "size": 0.6})
+    pc["roofs"].append({"type": "flat", "rect": [117, 57, 143, 73.5], "z": 5.4, "t": 0.45, "material": "teak"})
+    pc["parapets"].append({"rect": [117, 57, 143, 73.5], "z": 5.4, "h": 0.55, "material": "sandstone"})
+    for x in (118.5, 124.5, 135.5, 141.5):
+        for y in (57.6, 72.9):
+            pc["columns"].append({"x": x, "y": y, "z": 0.0, "h": 5.4, "size": 0.55})
+    for x in (118.5, 124.5, 135.5, 141.5):
+        pc["beams"].append({"rect": [x - 0.15, 57.3, x + 0.15, 73.2], "z": 5.05, "h": 0.35, "material": "teak"})
+    for y in (57.6, 65.25, 72.9):
+        pc["beams"].append({"rect": [118.2, y - 0.15, 141.8, y + 0.15], "z": 5.05, "h": 0.35, "material": "teak"})
     p.landscape["steps"].append({"rect": [122, 72.3, 138, 73.5], "z0": 0.0, "z1": PLINTH, "dir": "N"})
     p.landscape["ramps"].append({"rect": [141.2, 66.3, 142.8, 73.5], "z0": 0.0, "z1": PLINTH, "dir": "N"})
 
@@ -275,16 +294,28 @@ def dining_pavilion(p):
                    plinths=[(74, 94, 108, 129), (108, 95.2, 111.5, 114)], facade="punched", column_bay=4.0, column_size=0.4)
     top = z1 + 3.6
     b["slabs"] = [{"rect": r, "z": z1, "t": 0.3} for r in
-                  ((74, 94, 91, 129), (94.5, 94, 108, 129), (91, 101, 94.5, 129))]
-    b["parapets"].append({"rect": [74, 94, 108, 129], "z": z1, "h": 1.1})
-    b["roofs"].append({"type": "flat", "rect": [108, 95.2, 111.5, 114], "z": z1, "t": 0.3, "material": "teak"})
-    b["roofs"].append({"type": "hip", "rect": [89.6, 105.6, 109.4, 123.4], "z": top, "pitch": 25,
+                  ((74, 94, 81.2, 129), (83.4, 94, 91, 129), (81.2, 96.7, 83.4, 129),
+                   (91, 94, 94.5, 95.8), (91, 100.7, 94.5, 129),
+                   (94.5, 94, 95.4, 101), (95.4, 94, 97.4, 97.2), (95.4, 99.4, 97.4, 101),
+                   (97.4, 94, 108, 101), (94.5, 101, 108, 129))]
+    for pts in (
+        [[74, 94], [74, 129], [108, 129], [108, 122]],
+        [[108, 107], [108, 94], [98, 94]],
+        [[74, 94], [81, 94]],
+        [[86, 94], [91, 94]],
+        [[74, 118], [83, 118]],
+    ):
+        b["parapets"].append({"points": pts, "z": z1, "h": 1.1})
+    b["roofs"].append({"type": "flat", "rect": [108.15, 95.2, 111.5, 114], "z": z1 - 0.3, "t": 0.3, "material": "teak"})
+    b["roofs"].append({"type": "hip", "rect": [90.0, 106.2, 109.2, 123.4], "z": top + 0.35, "pitch": 25,
                        "material": "terracotta"})
+    for r in ((91, 107, 108, 107.3), (91, 121.7, 108, 122), (91, 107.3, 91.3, 121.7), (107.7, 107.3, 108, 121.7)):
+        b["beams"].append({"rect": list(r), "z": top, "h": 0.35, "material": "plaster"})
     for r in ((81, 94, 86, 103), (80, 103, 86, 108), (83, 108, 91, 118), (91, 94, 98, 101),
               (91, 101, 98, 107), (98, 100, 105, 107)):
         b["roofs"].append({"type": "flat", "rect": list(r), "z": top, "t": 0.25, "material": "plaster"})
-    b["stairs"].append({"rect": [91.2, 94.3, 94.3, 99.2], "z0": z0, "z1": z1, "type": "dogleg", "dir": "N"})
-    b["lifts"].append({"rect": [95.2, 94.4, 97.2, 96.6], "z0": z0, "z1": top})
+    b["stairs"].append({"rect": [91.2, 95.8, 94.3, 100.7], "z0": z0, "z1": z1, "type": "dogleg", "dir": "S"})
+    b["lifts"].append({"rect": [95.4, 97.2, 97.4, 99.4], "z0": z0, "z1": top})
     b["lifts"].append({"rect": [81.3, 94.4, 83.3, 96.6], "z0": z0, "z1": top, "service": True})
     b["pergolas"] = [{"rect": [75, 119, 90, 128], "z": z1, "h": 2.8}]
 
@@ -318,7 +349,7 @@ def dining_pavilion(p):
     p.link("dining.cafe", "dining.lounge", "open")
     p.link("dining.cafe", "dining.foyer", "open")
     p.link("dining.foyer", "dining.buffet", "door", width=1.8)
-    p.link("dining.foyer", "dining.toilets", "door")
+    p.link("dining.foyer", "dining.toilets", "door", at=102.2)
     p.link("dining.buffet", "dining.kitchen", "counter", width=3.0)
     p.link("dining.kitchen", "dining.servery", "door", width=1.5)
     p.link("dining.servery", "dining.specialty", "door", width=1.2)
@@ -337,7 +368,7 @@ def dining_pavilion(p):
     R("dining", "L1", "roof.toilets", "Rooftop toilets", (98, 100, 105, 107), programme="rooftop_toilets",
       fit="toilets", front="E")
     R("dining", "L1", "roof.restaurant", "Rooftop restaurant", (91, 107, 108, 122),
-      programme="rooftop_restaurant", fit="dining", facade={"N": "glazed", "W": "glazed", "E": "glazed"})
+      programme="rooftop_restaurant", fit="dining", facade={"N": "glazed", "W": "glazed", "E": "picture_window"})
     R("dining", "L1", "roof.kitchen", "Rooftop kitchen", (83, 108, 91, 118), programme="rooftop_kitchen",
       fit="kitchen", front="E", facade={"W": "high", "N": "high"})
     R("dining", "L1", "roof.store", "Rooftop store", (80, 103, 86, 108), programme="rooftop_store",
@@ -365,7 +396,7 @@ def event_hall(p):
     b["roofs"].append({"type": "tiered", "rect": [72.5, 62.5, 105.7, 88], "z": z0 + 6.0, "pitch": 25,
                        "inset": 4.0, "clerestory": 0.8, "upper_pitch": 25, "upper_overhang": 1.0,
                        "material": "terracotta"})
-    b["screens"] = [{"axis": "x", "c": 62.8, "a": 74.5 + 4.0 * i, "b": 76.5 + 4.0 * i, "z": 0.0, "h": 5.8}
+    b["screens"] = [{"axis": "x", "c": 62.8, "a": 74.5 + 4.0 * i, "b": 76.5 + 4.0 * i, "z": 0.0, "h": 6.6}
                     for i in range(8)]
     R = p.room
     R("events", "L0", "events.prefunction", "Pre-function", (74, 64, 94, 70), programme="prefunction",
@@ -448,9 +479,11 @@ def gateway(p):
     for x in (125.3, 134.7):
         b["columns"].append({"x": x, "y": 6.0, "z": 0.0, "h": 5.6, "size": 1.0})
     p.room("gate", "L0", "gate.security", "Gatehouse / security (addition)", (117, 3, 125, 9), kind="addition",
-           fit="office", facade={"E": "door_c", "S": "window1"})
+           fit="office", facade={"N": "door_c", "E": "solid", "S": "window1"})
     p.room("gate", "L0", "gate.welcome", "Welcome kiosk (addition)", (135, 3, 143, 9), kind="addition",
-           fit="office", facade={"W": "door_c", "S": "window1"})
+           fit="office", facade={"N": "door_c", "W": "solid", "S": "window1"})
+    p.landscape["steps"].append({"rect": [120.0, 9.0, 122.0, 9.6], "z0": 0.0, "z1": 0.3, "dir": "S"})
+    p.landscape["steps"].append({"rect": [138.0, 9.0, 140.0, 9.6], "z0": 0.0, "z1": 0.3, "dir": "S"})
     p.landscape["chhatris"].append({"x": 130, "y": 6.0, "z": 6.6, "size": 3.0})
 
 
@@ -475,15 +508,16 @@ def guest_court(p, cid, ox, oy, core_side):
                    plinths=[T((0, 0, 25, 11.4)), T((0, 29.4, 25, 40.8)), T((25, 9, 31, 31.8))],
                    facade="solid", column_bay=5.0, column_size=0.35)
     b["slabs"] = [{"rect": list(T(r)), "z": z1, "t": 0.25} for r in
-                  ((0, 0, 25, 11.4), (0, 29.4, 25, 40.8), (25, 9, 31, 15.4), (28.6, 15.4, 31, 25.4),
-                   (25, 20.8, 28.6, 25.4), (25, 25.4, 31, 31.8))]
+                  ((0, 0, 25, 11.4), (0, 29.4, 25, 40.8), (25, 9, 31, 15.4), (25, 15.4, 31, 17.2),
+                   (28.3, 17.2, 31, 22.0), (27.3, 22.0, 31, 25.4), (25, 22.0, 27.3, 22.4),
+                   (25, 24.6, 27.3, 25.4), (25, 25.4, 31, 31.8))]
     for r in ((-1.2, -1.2, 25.0, 12.6), (-1.2, 28.2, 25.0, 42.0)):
         b["roofs"].append({"type": "hip", "rect": list(T(r)), "z": eave, "pitch": 28, "material": "terracotta"})
     b["roofs"].append({"type": "flat", "rect": list(T((25, 9, 31, 31.8))), "z": eave, "t": 0.3,
                        "material": "plaster"})
     b["parapets"].append({"rect": list(T((25, 9, 31, 31.8))), "z": eave + 0.3, "h": 0.9})
-    b["stairs"].append({"rect": list(T((25.3, 15.6, 28.4, 20.5))), "z0": z0, "z1": z1, "type": "dogleg", "dir": "N"})
-    b["lifts"].append({"rect": list(T((29.0, 16.0, 30.8, 18.2))), "z0": z0, "z1": eave})
+    b["stairs"].append({"rect": list(T((25.3, 17.2, 28.3, 22.0))), "z0": z0, "z1": z1, "type": "dogleg", "dir": "N"})
+    b["lifts"].append({"rect": list(T((25.3, 22.4, 27.3, 24.6))), "z0": z0, "z1": eave})
     cx = ox + (28.0 if core_side == "east" else 3.0)
     p.landscape["chhatris"].append({"x": cx, "y": oy + 20.4, "z": eave + 0.3, "size": 3.6})
 
@@ -522,11 +556,14 @@ def guest_court(p, cid, ox, oy, core_side):
                     for xs in (x0 + 0.08, x0 + 4.92):
                         sx = T((xs, bal_y[0], xs, bal_y[1]))
                         b["screens"].append({"axis": "y", "c": round(sx[0], 3), "a": sx[1], "b": sx[3],
-                                             "z": z1, "h": 3.3})
+                                             "z": z1, "h": 3.6})
                 else:
                     gy = (-3.0, 0.0) if bar == "S" else (40.8, 43.8)
                     gr = T((x0, gy[0], x0 + 5, gy[1]))
                     p.landscape["lawns"].append({"rect": list(gr), "kind": "private_garden"})
+                    st_y = (-0.8, 0.0) if bar == "S" else (40.8, 41.6)
+                    p.landscape["steps"].append({"rect": list(T((x0 + 1.9, st_y[0], x0 + 3.1, st_y[1]))),
+                                                 "z0": 0.0, "z1": PLINTH, "dir": "N" if bar == "S" else "S"})
                     outer_y = gr[1] if bar == "S" else gr[3]
                     p.landscape["walls"].append({"points": [[gr[0], outer_y], [gr[2], outer_y]], "h": 1.5, "t": 0.25,
                                                  "material": "plaster"})
@@ -539,18 +576,26 @@ def guest_court(p, cid, ox, oy, core_side):
         if lvl == "L0":
             R(bid, lvl, f"{bid}.L0.core", "Stair, lift + pantry", T((25, 15.4, 31, 25.4)), kind="circulation",
               programme="circulation_cores",
-              facade={side("W"): "glazed", side("E"): "door_c", "N": "door_c", "S": "door_c"})
+              facade={side("W"): "solid", side("E"): "door_c", "N": "solid", "S": "solid"})
+            core_door_x = round((T((29.65, 0, 29.65, 0))[0]), 3)
+            p.door(f"{bid}.L0.core", "S", core_door_x, 1.8, "glazed_door")
+            p.door(f"{bid}.L0.core", "N", core_door_x, 1.8, "glazed_door")
+            p.door(f"{bid}.L0.core", side("W"), round(oy + 16.3, 3), 1.5, "glazed_door")
+            p.door(f"{bid}.L0.core", side("W"), round(oy + 19.6, 3), 1.4, "window", sill=0.9, head=2.4)
         else:
-            R(bid, lvl, f"{bid}.L1.stair", "Stair", T((25, 15.4, 28.6, 20.8)), kind="circulation",
-              programme="circulation_cores", facade={side("W"): "window1", "S": "door_c"})
-            R(bid, lvl, f"{bid}.L1.landing", "Lift lobby + pantry", T((28.6, 15.4, 31, 25.4)), kind="circulation",
-              programme="circulation_cores", fit="housekeeping", front=side("W"),
-              facade={side("E"): "window1", "N": "door_c", "S": "solid"})
-            R(bid, lvl, f"{bid}.L1.landing2", "Landing", T((25, 20.8, 28.6, 25.4)), kind="circulation",
-              programme="circulation_cores", facade={side("W"): "window1", "N": "door_c"})
+            R(bid, lvl, f"{bid}.L1.stair", "Stair", T((25, 15.4, 28.3, 22.0)), kind="circulation",
+              programme="circulation_cores", facade={side("W"): "window1", "S": "solid"})
+            R(bid, lvl, f"{bid}.L1.landing", "Lift lobby + pantry", T((28.3, 15.4, 31, 25.4)), kind="circulation",
+              programme="circulation_cores", facade={side("E"): "window1", "N": "door_c", "S": "door_c"})
+            R(bid, lvl, f"{bid}.L1.pantry", "Housekeeping alcove", T((25, 22.0, 28.3, 25.4)), kind="circulation",
+              programme="circulation_cores", facade={side("W"): "solid", "N": "window1"})
             p.link(f"{bid}.L1.stair", f"{bid}.L1.landing", "open")
-            p.link(f"{bid}.L1.stair", f"{bid}.L1.landing2", "open")
-            p.link(f"{bid}.L1.landing", f"{bid}.L1.landing2", "open")
+            p.link(f"{bid}.L1.stair", f"{bid}.L1.pantry", "open")
+            p.link(f"{bid}.L1.landing", f"{bid}.L1.pantry", "open")
+            sx, sy = T((30.65, 17.5, 30.65, 17.5))[:2]
+            b["furniture"].append({"room": f"{bid}.L1.landing", "level": "L1",
+                                   "items": [{"name": "shelving", "x": round(sx, 3), "y": round(sy, 3),
+                                              "z": z1, "rot": 90}]})
 
     # Char bagh court garden
     court = T((0, 11.4, 25, 29.4))
@@ -558,8 +603,14 @@ def guest_court(p, cid, ox, oy, core_side):
     L["paving"].append({"rect": list(court), "material": "kota"})
     for r in ((0.8, 12.2, 12.0, 19.9), (13.0, 12.2, 24.2, 19.9), (0.8, 20.9, 12.0, 28.6), (13.0, 20.9, 24.2, 28.6)):
         L["lawns"].append({"rect": list(T(r)), "kind": "court"})
-    for r in ((0.8, 20.05, 24.2, 20.75), (12.15, 12.2, 12.85, 28.6), (11.5, 19.4, 13.5, 21.4)):
-        L["water"].append({"rect": list(T(r)), "depth": 0.3, "kind": "channel"})
+    for r, open_sides, kind in (
+        ((0.8, 20.05, 11.5, 20.75), [side("E")], "channel"),
+        ((13.5, 20.05, 24.2, 20.75), [side("W")], "channel"),
+        ((12.15, 12.2, 12.85, 19.4), ["N"], "channel"),
+        ((12.15, 21.4, 12.85, 28.6), ["S"], "channel"),
+        ((11.5, 19.4, 13.5, 21.4), [], "channel_basin"),
+    ):
+        L["water"].append({"rect": list(T(r)), "depth": 0.3, "kind": kind, "open": open_sides})
     for (u, v) in ((6.4, 16.0), (18.6, 16.0), (6.4, 24.8), (18.6, 24.8)):
         x, y, _, _ = T((u, v, u, v))
         L["trees"].append({"x": x, "y": y, "type": "amaltas"})
@@ -569,9 +620,10 @@ def landscape(p):
     L = p.landscape
     # Boundary wall with main and service gates.
     L["walls"] += [
-        {"points": [[0, 0], [22, 0]], "h": 2.4, "t": 0.45, "material": "sandstone"},
-        {"points": [[30, 0], [116, 0]], "h": 2.4, "t": 0.45, "material": "sandstone"},
-        {"points": [[144, 0], [260, 0], [260, 200], [0, 200], [0, 0]], "h": 2.4, "t": 0.45, "material": "sandstone"},
+        {"points": [[0, 0], [23, 0]], "h": 2.4, "t": 0.45, "material": "sandstone"},
+        {"points": [[29, 0], [117, 0], [117, 3]], "h": 2.4, "t": 0.45, "material": "sandstone"},
+        {"points": [[143, 3], [143, 0], [260, 0], [260, 200], [0, 200], [0, 0]], "h": 2.4, "t": 0.45,
+         "material": "sandstone"},
     ]
     # Vehicular
     L["roads"] += [
@@ -618,7 +670,7 @@ def landscape(p):
     L["hedges"].append({"points": [[71.5, 46], [71.5, 93]], "h": 1.6, "w": 1.0})
     # Water
     L["water"] += [
-        {"rect": [122, 98, 138, 126], "depth": 0.4, "kind": "reflecting_pool"},
+        {"rect": [122, 98, 138, 125.6], "depth": 0.4, "kind": "reflecting_pool"},
         {"rect": [117, 148, 153, 160], "depth": 1.4, "kind": "pool", "z": 1.2},
         {"rect": [117, 160.3, 153, 161.5], "depth": 0.3, "kind": "infinity_trough", "z": 1.2},
         {"rect": [155, 77, 177, 99], "depth": 0.9, "kind": "lotus_pond"},
@@ -634,7 +686,7 @@ def landscape(p):
         {"rect": [162, 160.2, 164.4, 164.6], "z0": 0.0, "z1": 1.2, "dir": "W"},
     ]
     # Lotus pond east of the lobby with a boardwalk and a gazebo over the water
-    L["decks"] += [{"rect": [150.5, 85.0, 160.5, 87.4], "z": 0.45}, {"rect": [160, 82, 168, 90], "z": 0.45}]
+    L["decks"] += [{"rect": [150.5, 85.0, 160.0, 87.4], "z": 0.45}, {"rect": [160, 82, 168, 90], "z": 0.45}]
     L["gazebos"].append({"rect": [160.6, 82.6, 167.4, 89.4], "z": 0.45, "h": 2.7, "pitch": 35})
     L["furniture"].append({"name": "daybed", "x": 164.0, "y": 86.0, "z": 0.45, "rot": 0})
     for i in range(13):
@@ -663,7 +715,6 @@ def landscape(p):
         [(74, 132.2), (56, 132.2), (56, 138.4)],
         [(202, 162.4), (205, 162.4), (205, 138.4), (215, 138.4)],
         [(148, 113), (205, 113), (205, 138.4)],
-        [(104, 60), (108, 60)],
     ]
     for pts in guest:
         L["paths"].append({"points": [list(q) for q in pts], "w": 2.4})
@@ -731,7 +782,7 @@ def trees_and_lights(p):
                     pts.append((x1, y))
         return pts
 
-    shrubs = edge_points((118.8, 50.8, 141.2, 57.2), 2.4)
+    shrubs = [pt for pt in edge_points((118.8, 50.8, 141.2, 57.2), 2.4) if not 127.5 <= pt[0] <= 132.5]
     shrubs += [pt for pt in edge_points((107.5, 71.5, 152.5, 97.0), 3.0, "SWE") if not 115 < pt[0] < 145]
     shrubs += edge_points((72.5, 46.6, 103.5, 55.4), 2.6, "S")
     shrubs += edge_points((153.6, 75.6, 178.4, 100.4), 2.8)
@@ -794,7 +845,7 @@ SCENES = [
     {"name": "04 First floor axonometric", "eye": [20, -15, 150], "target": [112, 108, 0], "ortho": True,
      "height": 105, "hide": ["Roofs", "Lighting"]},
     {"name": "05 Guestroom wing", "eye": [236.0, 104.0, 6.5], "target": [222.0, 124.0, 4.5], "fov": 60, "hide": []},
-    {"name": "06 Lobby and reception", "eye": [137.5, 77.2, 2.3], "target": [117.0, 90.0, 2.4], "fov": 70,
+    {"name": "06 Lobby and reception", "eye": [137.5, 77.2, 2.3], "target": [117.0, 90.0, 3.8], "fov": 72,
      "hide": []},
     {"name": "07 Restaurant", "eye": [107.0, 114.8, 2.3], "target": [92.0, 127.0, 1.9], "fov": 70, "hide": []},
     {"name": "08 Swimming pool and landscape", "eye": [97.0, 138.0, 10.0], "target": [138.0, 157.0, 0.0],
@@ -802,13 +853,13 @@ SCENES = [
     {"name": "09 Water court", "eye": [130.0, 96.2, 2.3], "target": [130.0, 135.0, 2.6], "fov": 62, "hide": []},
     {"name": "10 Overall exterior perspective", "eye": [300, -70, 120], "target": [130, 105, 0], "fov": 45,
      "hide": []},
-    {"name": "11 Guest court garden", "eye": [200.0, 156.0, 1.7], "target": [180.0, 168.0, 3.5], "fov": 65,
+    {"name": "11 Guest court garden", "eye": [199.5, 162.4, 1.75], "target": [174.0, 162.4, 3.2], "fov": 65,
      "hide": []},
     {"name": "12 Guestroom interior", "eye": [191.6, 176.7, 5.75], "target": [188.0, 181.3, 5.0], "fov": 75,
      "hide": []},
     {"name": "13 Rooftop restaurant", "eye": [107.0, 108.0, 6.45], "target": [92.0, 121.0, 5.6], "fov": 72,
      "hide": []},
-    {"name": "14 Event forecourt", "eye": [101.5, 49.5, 1.7], "target": [84.0, 66.0, 4.5], "fov": 62, "hide": []},
+    {"name": "14 Event forecourt", "eye": [105.5, 56.5, 1.75], "target": [84.0, 66.0, 4.5], "fov": 62, "hide": []},
     {"name": "15 Lotus pond and gazebo", "eye": [172.0, 70.5, 2.2], "target": [158.0, 89.0, 2.8], "fov": 62,
      "hide": []},
     {"name": "16 Aerial from the south-west", "eye": [62.0, 22.0, 62.0], "target": [128.0, 102.0, 0.0], "fov": 52,

@@ -72,16 +72,17 @@ class Raster:
         if channels:
             self.col = np.zeros((height, width, 3))
             self.lam = np.zeros((height, width))
+            self.nor = np.zeros((height, width, 3))
             self.ids = np.zeros((height, width), np.int64)
 
-    def draw(self, sx, sy, depth, color=None, lam=0.0, eid=0, blend=None):
+    def draw(self, sx, sy, depth, color=None, lam=0.0, eid=0, normal=None, blend=None, pad_px=0.0):
         w, h = self.w, self.h
         for k in range(1, len(sx) - 1):
             tx = np.array([sx[0], sx[k], sx[k + 1]])
             ty = np.array([sy[0], sy[k], sy[k + 1]])
             td = np.array([depth[0], depth[k], depth[k + 1]])
-            x0, x1 = int(max(0, np.floor(tx.min()))), int(min(w - 1, np.ceil(tx.max())))
-            y0, y1 = int(max(0, np.floor(ty.min()))), int(min(h - 1, np.ceil(ty.max())))
+            x0, x1 = int(max(0, np.floor(tx.min() - pad_px))), int(min(w - 1, np.ceil(tx.max() + pad_px)))
+            y0, y1 = int(max(0, np.floor(ty.min() - pad_px))), int(min(h - 1, np.ceil(ty.max() + pad_px)))
             if x0 > x1 or y0 > y1:
                 continue
             den = (ty[1] - ty[2]) * (tx[0] - tx[2]) + (tx[2] - tx[1]) * (ty[0] - ty[2])
@@ -91,7 +92,14 @@ class Raster:
             w0 = ((ty[1] - ty[2]) * (px - tx[2]) + (tx[2] - tx[1]) * (py - ty[2])) / den
             w1 = ((ty[2] - ty[0]) * (px - tx[2]) + (tx[0] - tx[2]) * (py - ty[2])) / den
             w2 = 1 - w0 - w1
-            inside = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
+            if pad_px > 0.0:
+                ad = abs(den)
+                t0 = pad_px * float(np.hypot(ty[1] - ty[2], tx[2] - tx[1])) / ad
+                t1 = pad_px * float(np.hypot(ty[2] - ty[0], tx[0] - tx[2])) / ad
+                t2 = pad_px * float(np.hypot(ty[0] - ty[1], tx[1] - tx[0])) / ad
+                inside = (w0 >= -t0) & (w1 >= -t1) & (w2 >= -t2)
+            else:
+                inside = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
             if not inside.any():
                 continue
             d = w0 * td[0] + w1 * td[1] + w2 * td[2]
@@ -108,12 +116,14 @@ class Raster:
                 self.col[y0:y1 + 1, x0:x1 + 1][vis] = color
                 self.lam[y0:y1 + 1, x0:x1 + 1][vis] = lam
                 self.ids[y0:y1 + 1, x0:x1 + 1][vis] = eid
+                if normal is not None:
+                    self.nor[y0:y1 + 1, x0:x1 + 1][vis] = normal
 
 
 class SunShadow:
-    """Orthographic shadow map seen from the sun."""
+    """Orthographic shadow map seen from the sun with normal-offset bias and 2x2 PCF."""
 
-    def __init__(self, polys, size=3000, extent=(-25, -25, 285, 225)):
+    def __init__(self, polys, size=3600, extent=(-25, -25, 285, 225)):
         f = -SUN
         r = np.cross(f, [0.0, 0.0, 1.0])
         r /= np.linalg.norm(r)
@@ -125,28 +135,35 @@ class SunShadow:
         self.hi = proj[:, :2].max(axis=0)
         self.size = size
         self.r = Raster(size, size, channels=False)
+        ex0, ey0, ex1, ey1 = extent[0] - 25, extent[1] - 25, extent[2] + 25, extent[3] + 25
         for p, _, alpha, _, _, _ in polys:
-            if alpha < 0.99:
+            if alpha < 0.99 or p[:, 2].max() <= 0.02:
+                continue
+            if p[:, 0].max() < ex0 or p[:, 0].min() > ex1 or p[:, 1].max() < ey0 or p[:, 1].min() > ey1:
                 continue
             q = p @ self.basis.T
             sx, sy = self._screen(q)
             if sx.max() < 0 or sx.min() > size or sy.max() < 0 or sy.min() > size:
                 continue
-            self.r.draw(sx, sy, q[:, 2])
+            self.r.draw(sx, sy, q[:, 2], pad_px=0.45)
 
     def _screen(self, q):
         sx = (q[:, 0] - self.lo[0]) / (self.hi[0] - self.lo[0]) * self.size
         sy = (self.hi[1] - q[:, 1]) / (self.hi[1] - self.lo[1]) * self.size
         return sx, sy
 
-    def lit(self, world):
-        q = world @ self.basis.T
+    def lit(self, world, normals):
+        slope = 1.0 - np.clip(np.abs(normals @ SUN), 0.0, 1.0)
+        biased = world + normals * (0.04 + 0.14 * slope[:, None])
+        q = biased @ self.basis.T
         sx, sy = self._screen(q)
-        ix = np.clip(sx.astype(int), 0, self.size - 1)
-        iy = np.clip(sy.astype(int), 0, self.size - 1)
         inside = (sx >= 0) & (sx < self.size) & (sy >= 0) & (sy < self.size)
-        occluder = self.r.z[iy, ix]
-        return ~inside | (q[:, 2] <= occluder + 0.45)
+        acc = np.zeros(len(q), float)
+        for dx, dy in ((-0.5, -0.5), (0.5, -0.5), (-0.5, 0.5), (0.5, 0.5)):
+            ix = np.clip((sx + dx).astype(int), 0, self.size - 1)
+            iy = np.clip((sy + dy).astype(int), 0, self.size - 1)
+            acc += (~inside | (q[:, 2] <= self.r.z[iy, ix] + 0.06))
+        return acc * 0.25
 
 
 def look_at(eye, target, up):
@@ -216,9 +233,9 @@ def render(polys, page, width, height, shadow):
         if sx.max() < 0 or sx.min() > width or sy.max() < 0 or sy.min() > height:
             continue
         if alpha < 0.99:
-            transparent.append((sx, sy, depth, color * (AMBIENT + DIFFUSE * lam), alpha))
+            transparent.append((float(np.mean(depth)), sx, sy, depth, color * (AMBIENT + DIFFUSE * lam), alpha))
         else:
-            ras.draw(sx, sy, depth, color, lam, eid)
+            ras.draw(sx, sy, depth, color, lam, eid, nf)
 
     filled = np.isfinite(ras.z)
     ys, xs = np.nonzero(filled)
@@ -228,21 +245,39 @@ def render(polys, page, width, height, shadow):
     if persp:
         dist = -1.0 / d
         vv = np.stack([xn * dist / fx, yn * dist / fy, -dist], axis=1)
+        dist2d = np.where(filled, -1.0 / np.where(filled, ras.z, -1.0), 1e6)
     else:
         dist = d
         vv = np.stack([xn * half_w, yn * half_h, -d], axis=1)
+        dist2d = np.where(filled, ras.z, 1e6)
     world = vv @ rot + eye
-    lit = shadow.lit(world)
+    normals = ras.nor[ys, xs]
+    lit = shadow.lit(world, normals)
+
+    # Fast screen-space contact ambient occlusion.
+    ao2d = np.ones((height, width), float)
+    if persp:
+        occ = np.zeros((height, width), float)
+        r1 = max(2, int(width / 450))
+        r2 = max(5, int(width / 180))
+        samples = [(r1, 0), (-r1, 0), (0, r1), (0, -r1), (r2, r2), (-r2, r2), (r2, -r2), (-r2, -r2)]
+        for dy, dx in samples:
+            shifted = np.roll(dist2d, shift=(dy, dx), axis=(0, 1))
+            diff = dist2d - shifted
+            hit = (diff > 0.04) & (diff < 2.2)
+            occ += hit * (1.0 - diff / 2.2)
+        ao2d = 1.0 - 0.18 * (occ / len(samples))
 
     t = np.linspace(0, 1, height)[:, None, None]
     img = np.broadcast_to(SKY_TOP * (1 - t) + SKY_BOTTOM * t, (height, width, 3)).copy()
-    shade = AMBIENT + DIFFUSE * ras.lam[ys, xs] * lit
+    hemi = 0.44 + 0.10 * normals[:, 2] + 0.04 * np.clip(-normals[:, 0] * 0.4 + normals[:, 1] * 0.4, -1.0, 1.0)
+    shade = hemi * ao2d[ys, xs] + DIFFUSE * ras.lam[ys, xs] * lit
     col = ras.col[ys, xs] * shade[:, None]
     if persp:
         fog = (1 - np.exp(-dist / 650.0))[:, None] * 0.85
         col = col * (1 - fog) + SKY_BOTTOM * fog
     img[ys, xs] = col
-    for sx, sy, depth, c, a in transparent:
+    for _, sx, sy, depth, c, a in sorted(transparent, key=lambda item: item[0], reverse=True):
         ras.draw(sx, sy, depth, (np.clip(c, 0, 1), a), blend=img)
 
     ids = ras.ids
@@ -262,8 +297,8 @@ def main():
     args = ap.parse_args()
     scene = json.loads(SCENE.read_text(encoding="utf-8"))
     polys = flatten(scene)
-    print(f"{len(polys)} polygons; building shadow map ...", flush=True)
-    shadow = SunShadow(polys)
+    print(f"{len(polys)} polygons; rendering ...", flush=True)
+    global_shadow = None
     OUT_DIR.mkdir(exist_ok=True)
     w = args.width
     h = w * 9 // 16
@@ -271,6 +306,20 @@ def main():
     for page in scene["pages"]:
         if args.only and args.only not in page["name"]:
             continue
+        eye_m = np.array(page["eye"]) * IN2M
+        tgt_m = np.array(page["target"]) * IN2M
+        cam_dist = float(np.linalg.norm(eye_m - tgt_m))
+        if page["perspective"] and cam_dist <= 85.0:
+            margin = 30.0 if cam_dist <= 30.0 else 42.0
+            x0 = min(eye_m[0], tgt_m[0]) - margin
+            y0 = min(eye_m[1], tgt_m[1]) - margin
+            x1 = max(eye_m[0], tgt_m[0]) + margin
+            y1 = max(eye_m[1], tgt_m[1]) + margin
+            shadow = SunShadow(polys, size=2200, extent=(x0, y0, x1, y1))
+        else:
+            if global_shadow is None:
+                global_shadow = SunShadow(polys, size=3600, extent=(-25, -25, 285, 225))
+            shadow = global_shadow
         img = render(polys, page, W, H, shadow)
         pil = Image.fromarray((img * 255).astype(np.uint8))
         if (W, H) != (w, h):
