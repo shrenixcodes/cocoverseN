@@ -1,0 +1,114 @@
+{
+  "title": "80-Room Hill Heritage Luxury Hotel - Detailed Program",
+  "source": "HVHGVHGVVYGV.pdf (client area programme), transcribed verbatim",
+  "units": "m2",
+  "groups": [
+    {
+      "id": "guest_rooms",
+      "name": "Guest Rooms",
+      "printed_subtotal": 3600,
+      "items": [
+        { "id": "guest_room", "name": "Guest room", "count": 80, "unit_area": 45,
+          "note": "Gross allowance per room including room/bath/entry/seating/balcony" }
+      ]
+    },
+    {
+      "id": "lobby",
+      "name": "Lobby",
+      "printed_subtotal": 390,
+      "items": [
+        { "id": "entrance_lobby", "name": "Entrance lobby", "count": 1, "unit_area": 180 },
+        { "id": "reception", "name": "Reception", "count": 1, "unit_area": 50 },
+        { "id": "concierge", "name": "Concierge", "count": 1, "unit_area": 20 },
+        { "id": "waiting_lounge", "name": "Waiting lounge", "count": 1, "unit_area": 120 },
+        { "id": "bell_desk", "name": "Bell desk", "count": 1, "unit_area": 20 },
+        { "id": "luggage", "name": "Luggage", "count": 1, "unit_area": 40 },
+        { "id": "public_toilets", "name": "Public toilets", "count": 1, "unit_area": 50 }
+      ]
+    },
+    {
+      "id": "fnb",
+      "name": "Restaurants / F&B",
+      "printed_subtotal": 880,
+      "items": [
+        { "id": "all_day_dining", "name": "All-day dining", "count": 1, "unit_area": 250 },
+        { "id": "specialty_restaurant", "name": "Specialty restaurant", "count": 1, "unit_area": 180 },
+        { "id": "cafe", "name": "Cafe", "count": 1, "unit_area": 100 },
+        { "id": "lounge", "name": "Lounge", "count": 1, "unit_area": 100 },
+        { "id": "buffet_service", "name": "Buffet/service", "count": 1, "unit_area": 70 },
+        { "id": "fnb_kitchen", "name": "Kitchen", "count": 1, "unit_area": 180 },
+        { "id": "fnb_stores", "name": "Stores", "count": 1, "unit_area": 70 },
+        { "id": "fnb_toilets", "name": "Toilets", "count": 1, "unit_area": 50 }
+      ]
+    },
+    {
+      "id": "rooftop",
+      "name": "Rooftop enclosed",
+      "printed_subtotal": 400,
+      "items": [
+        { "id": "rooftop_restaurant", "name": "Indoor restaurant", "count": 1, "unit_area": 250 },
+        { "id": "rooftop_kitchen", "name": "Kitchen", "count": 1, "unit_area": 80 },
+        { "id": "rooftop_bar", "name": "Bar", "count": 1, "unit_area": 40 },
+        { "id": "rooftop_store", "name": "Store", "count": 1, "unit_area": 30 },
+        { "id": "rooftop_toilets", "name": "Toilets", "count": 1, "unit_area": 50 },
+        { "id": "rooftop_circulation", "name": "Indoor circulation", "count": 1, "unit_area": 50 }
+      ]
+    },
+    {
+      "id": "rooftop_open",
+      "name": "Outdoor rooftop terrace (separate)",
+      "printed_subtotal": 50,
+      "enclosed": false,
+      "items": [
+        { "id": "rooftop_terrace", "name": "Outdoor terrace", "count": 1, "unit_area": 300,
+          "note": "Approx. terrace area; check final FAR treatment" }
+      ]
+    },
+    {
+      "id": "banquet",
+      "name": "Banquet / Events",
+      "printed_subtotal": 470,
+      "items": [
+        { "id": "multipurpose_hall", "name": "Multipurpose hall", "count": 1, "unit_area": 250 },
+        { "id": "prefunction", "name": "Pre-function", "count": 1, "unit_area": 120 },
+        { "id": "small_meeting", "name": "Small meeting room", "count": 1, "unit_area": 50 },
+        { "id": "conference", "name": "Conference room", "count": 1, "unit_area": 50 },
+        { "id": "banquet_store", "name": "Store", "count": 1, "unit_area": 30 },
+        { "id": "banquet_toilets", "name": "Toilets", "count": 1, "unit_area": 50 }
+      ]
+    },
+    {
+      "id": "boh",
+      "name": "Hotel Back-of-House",
+      "printed_subtotal": 920,
+      "items": [
+        { "id": "main_kitchen", "name": "Main kitchen", "count": 1, "unit_area": 180 },
+        { "id": "bakery", "name": "Bakery", "count": 1, "unit_area": 50 },
+        { "id": "cold_kitchen", "name": "Cold kitchen", "count": 1, "unit_area": 40 },
+        { "id": "dry_storage", "name": "Dry storage", "count": 1, "unit_area": 60 },
+        { "id": "cold_storage", "name": "Cold storage", "count": 1, "unit_area": 50 },
+        { "id": "housekeeping", "name": "Housekeeping", "count": 1, "unit_area": 70 },
+        { "id": "linen", "name": "Linen", "count": 1, "unit_area": 50 },
+        { "id": "laundry", "name": "Laundry", "count": 1, "unit_area": 100 },
+        { "id": "staff_dining", "name": "Staff dining", "count": 1, "unit_area": 80 },
+        { "id": "staff_changing", "name": "Staff changing", "count": 1, "unit_area": 80 },
+        { "id": "staff_toilets", "name": "Staff toilets", "count": 1, "unit_area": 40 },
+        { "id": "engineering", "name": "Engineering", "count": 1, "unit_area": 60 },
+        { "id": "electrical", "name": "Electrical", "count": 1, "unit_area": 30 },
+        { "id": "waste_room", "name": "Waste room", "count": 1, "unit_area": 30 },
+        { "id": "receiving", "name": "Receiving", "count": 1, "unit_area": 50 },
+        { "id": "loading", "name": "Loading/service", "count": 1, "unit_area": 100 }
+      ]
+    },
+    {
+      "id": "circulation",
+      "name": "Circulation & Cores",
+      "printed_subtotal": 0,
+      "items": [
+        { "id": "circulation_cores", "name": "Corridors, lift lobby, service corridors, stairs, fire stairs, lifts, service lift",
+          "count": 1, "unit_area": 800 }
+      ]
+    }
+  ],
+  "printed_enclosed_total": 6660
+}
