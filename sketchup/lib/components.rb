@@ -62,10 +62,16 @@ module Cocoversen
       when 'bed_king'
         box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, 0.32, m['teak'])
         box(e, -w / 2 + 0.05, -d / 2 + 0.1, 0.32, w / 2 - 0.05, d / 2 - 0.02, h, m['fabric'])
-        box(e, -w / 2, -d / 2, 0.0, w / 2, -d / 2 + 0.1, 1.2, m['teak'])
+        box(e, -w / 2, -d / 2, 0.0, w / 2, -d / 2 + 0.08, 1.25, m['teak'])
+        box(e, -w / 2 - 0.55, -d / 2, 0.62, w / 2 + 0.55, -d / 2 + 0.06, 1.32, m['teak'])
         [-0.45, 0.45].each { |x| box(e, x - 0.35, -d / 2 + 0.15, h, x + 0.35, -d / 2 + 0.55, h + 0.15, m['porcelain']) }
-        box(e, -w / 2 + 0.05, d / 2 - 0.6, h, w / 2 - 0.05, d / 2 - 0.02, h + 0.03, m['fabric_accent'])
-      when 'nightstand', 'wardrobe', 'concierge_desk', 'washer', 'equipment', 'stage'
+        box(e, -w / 2 + 0.05, d / 2 - 0.65, h, w / 2 - 0.05, d / 2 - 0.02, h + 0.03, m['fabric_accent'])
+      when 'nightstand'
+        box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, h, m['teak'])
+        cylinder(e, 0, 0, 0.07, h, h + 0.04, m['brass'], 8)
+        cylinder(e, 0, 0, 0.02, h + 0.04, h + 0.24, m['bronze'], 6)
+        cylinder(e, 0, 0, 0.14, h + 0.22, h + 0.42, m['lamp'], 10)
+      when 'wardrobe', 'concierge_desk', 'washer', 'equipment', 'stage'
         mat = { 'washer' => m['steel'], 'equipment' => m['steel'], 'concierge_desk' => m['stone_counter'] }[name] || m['teak']
         box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, h, mat)
       when 'desk', 'office_desk', 'workbench'
@@ -98,20 +104,30 @@ module Cocoversen
       when 'bathtub'
         box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, h, m['porcelain'])
       when 'daybed'
-        box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, 0.3, m['teak'])
-        box(e, -w / 2 + 0.05, -d / 2 + 0.05, 0.3, w / 2 - 0.05, d / 2 - 0.05, h, m['fabric'])
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].each do |sx, sy|
+          lx = sx * (w / 2 - 0.08)
+          ly = sy * (d / 2 - 0.08)
+          box(e, lx - 0.05, ly - 0.05, 0.0, lx + 0.05, ly + 0.05, 0.14, m['bronze'])
+        end
+        box(e, -w / 2, -d / 2, 0.14, w / 2, d / 2, 0.28, m['teak'])
+        box(e, -w / 2 + 0.04, -d / 2 + 0.04, 0.28, w / 2 - 0.04, d / 2 - 0.04, h, m['fabric'])
+        [-w / 2 + 0.16, w / 2 - 0.16].each do |bx|
+          box(e, bx - 0.1, -d / 2 + 0.1, h, bx + 0.1, d / 2 - 0.1, h + 0.14, m['fabric_accent'])
+        end
       when 'bistro_set'
         table_top(e, 0.7, 0.7, h)
         chair(e, 0, -0.65, :s)
         chair(e, 0, 0.65, :n)
       when 'table4'
         table_top(e, 1.0, 1.0, h)
+        cylinder(e, 0, 0, 0.05, h, h + 0.16, m['brass'], 8)
         chair(e, 0, -0.85, :s)
         chair(e, 0, 0.85, :n)
         chair(e, -0.85, 0, :w)
         chair(e, 0.85, 0, :e)
       when 'table2'
         table_top(e, 0.8, 0.8, h)
+        cylinder(e, 0, 0, 0.045, h, h + 0.14, m['brass'], 8)
         chair(e, 0, -0.7, :s)
         chair(e, 0, 0.7, :n)
       when 'round10'
@@ -122,17 +138,26 @@ module Cocoversen
           cylinder(e, 1.25 * Math.cos(a), 1.25 * Math.sin(a), 0.22, 0.0, 0.48, m['fabric_accent'], 10)
         end
       when 'lounge_set'
-        box(e, -1.1, -d / 2 + 0.1, 0.0, 1.1, -d / 2 + 1.0, 0.42, m['fabric'])
-        box(e, -1.1, -d / 2 + 0.1, 0.42, 1.1, -d / 2 + 0.3, 0.8, m['fabric'])
+        box(e, -1.1, -d / 2 + 0.1, 0.0, 1.1, -d / 2 + 1.0, 0.12, m['teak'])
+        box(e, -1.1, -d / 2 + 0.1, 0.12, 1.1, -d / 2 + 1.0, 0.42, m['fabric'])
+        box(e, -1.1, -d / 2 + 0.1, 0.42, 1.1, -d / 2 + 0.3, 0.82, m['fabric'])
+        [-0.75, 0.75].each { |px| box(e, px - 0.2, -d / 2 + 0.32, 0.42, px + 0.2, -d / 2 + 0.48, 0.72, m['fabric_accent']) }
         [-1, 1].each do |s|
           x = s * 1.3
-          box(e, x - 0.42, 0.2, 0.0, x + 0.42, 1.05, 0.42, m['fabric_accent'])
+          box(e, x - 0.42, 0.2, 0.0, x + 0.42, 1.05, 0.12, m['teak'])
+          box(e, x - 0.42, 0.2, 0.12, x + 0.42, 1.05, 0.42, m['fabric_accent'])
           box(e, s > 0 ? x + 0.25 : x - 0.42, 0.2, 0.42, s > 0 ? x + 0.42 : x - 0.25, 1.05, 0.8, m['fabric_accent'])
         end
-        box(e, -0.6, -0.35, 0.0, 0.6, 0.35, 0.4, m['teak'])
+        box(e, -0.6, -0.35, 0.34, 0.6, 0.35, 0.4, m['stone_counter'])
+        box(e, -0.5, -0.25, 0.0, 0.5, 0.25, 0.34, m['teak'])
       when 'feature_table'
-        cylinder(e, 0, 0, 1.2, 0.0, h, m['stone_counter'], 24)
-        sphere(e, 0, 0, h + 0.45, 0.5, m['foliage'], 1.0, 10)
+        cylinder(e, 0, 0, 1.35, 0.0, 0.12, m['sandstone_dark'], 20)
+        cylinder(e, 0, 0, 1.15, 0.12, h - 0.05, m['stone_counter'], 20)
+        cylinder(e, 0, 0, 1.25, h - 0.05, h, m['sandstone_dark'], 20)
+        revolve(e, 0, 0, [[0.35, h], [0.72, h + 0.22], [0.68, h + 0.26], [0.32, h + 0.08], [0.0, h + 0.08]], 16, m['brass'])
+        sphere(e, 0.0, 0.0, h + 0.42, 0.36, m['foliage_dark'], 0.9, 10)
+        sphere(e, 0.18, 0.12, h + 0.56, 0.24, m['foliage'], 0.85, 8)
+        sphere(e, -0.16, -0.1, h + 0.52, 0.22, m['foliage_yellow'], 0.85, 8)
       when 'reception_desk', 'bar_counter', 'buffet_counter'
         top = name == 'buffet_counter' ? m['steel'] : m['stone_counter']
         box(e, -w / 2, -d / 2, 0.0, w / 2, d / 2, h - 0.05, m['sandstone_dark'])
@@ -283,25 +308,32 @@ module Cocoversen
     def tree(type)
       define("tree:#{type}", "Tree - #{type}") do |e|
         if type == 'palm'
-          cylinder(e, 0, 0, 0.2, 0.0, 8.5, @m['bark'], 8)
-          9.times do |i|
-            a = 2 * Math::PI * i / 9
-            tip = [3.2 * Math.cos(a), 3.2 * Math.sin(a), 7.2]
-            side = [0.35 * -Math.sin(a), 0.35 * Math.cos(a)]
-            base = pt(0, 0, 8.5)
-            tip_pt = pt(*tip)
-            face(e, [base, pt(tip[0] * 0.5 + side[0], tip[1] * 0.5 + side[1], 8.6), tip_pt], @m['foliage'])
-            face(e, [base, tip_pt, pt(tip[0] * 0.5 - side[0], tip[1] * 0.5 - side[1], 8.6)], @m['foliage'])
+          revolve(e, 0, 0, [[0.22, 0.0], [0.17, 4.5], [0.13, 8.2]], 8, @m['bark'])
+          revolve(e, 0, 0, [[0.14, 8.1], [0.18, 8.65], [0.0, 8.85]], 8, @m['foliage_dark'])
+          12.times do |i|
+            a = 2 * Math::PI * i / 12
+            ca, sa = Math.cos(a), Math.sin(a)
+            sx, sy = -0.32 * sa, 0.32 * ca
+            base = pt(0.1 * ca, 0.1 * sa, 8.65)
+            mid_l = pt(1.7 * ca + sx, 1.7 * sa + sy, 9.25)
+            mid_c = pt(1.8 * ca, 1.8 * sa, 9.40)
+            mid_r = pt(1.7 * ca - sx, 1.7 * sa - sy, 9.25)
+            tip = pt(3.3 * ca, 3.3 * sa, 7.65)
+            mat = i.even? ? @m['foliage'] : @m['foliage_dark']
+            face(e, [base, mid_l, mid_c], mat)
+            face(e, [base, mid_c, mid_r], mat)
+            face(e, [mid_l, tip, mid_c], mat)
+            face(e, [mid_c, tip, mid_r], mat)
           end
         else
           spec = TREES.fetch(type)
           cylinder(e, 0, 0, 0.22, 0.0, spec[:trunk] + spec[:r] * 0.4, @m['bark'], 8) if spec[:trunk] > 0
           r = spec[:r]
           base = spec[:trunk] + r * spec[:squash]
-          sphere(e, 0, 0, base, r, @m[spec[:mat]], spec[:squash], 10)
+          sphere(e, 0, 0, base, r, @m[spec[:mat]], spec[:squash], 12)
           if spec[:blobs] > 1
-            sphere(e, r * 0.55, r * 0.2, base + 0.3, r * 0.7, @m[spec[:mat]], spec[:squash], 8)
-            sphere(e, -r * 0.45, -r * 0.35, base + 0.2, r * 0.65, @m[spec[:mat]], spec[:squash], 8) if spec[:blobs] > 2
+            sphere(e, r * 0.55, r * 0.2, base + 0.3, r * 0.7, @m[spec[:mat]], spec[:squash], 10)
+            sphere(e, -r * 0.45, -r * 0.35, base + 0.2, r * 0.65, @m[spec[:mat]], spec[:squash], 10) if spec[:blobs] > 2
           end
         end
       end

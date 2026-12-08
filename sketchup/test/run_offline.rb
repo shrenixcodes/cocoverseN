@@ -40,8 +40,14 @@ module OfflineRun
     missing = expected - model.layers.map(&:name)
     errors << "missing tags: #{missing.join(', ')}" unless missing.empty?
     unnamed = 0
-    walk(model.entities, []) { |g, _| unnamed += 1 if g.name.to_s.empty? }
+    empty_groups = 0
+    walk(model.entities, []) do |g, _|
+      unnamed += 1 if g.name.to_s.empty?
+      ge = g.entities
+      empty_groups += 1 if ge.faces.empty? && ge.groups.empty? && ge.instances.empty?
+    end
     errors << "#{unnamed} unnamed groups" if unnamed.positive?
+    errors << "#{empty_groups} empty groups" if empty_groups.positive?
     scenes = layout['scenes']
     errors << "expected #{scenes.length} scenes, got #{model.pages.size}" if model.pages.size != scenes.length
     scenes.each do |s|
